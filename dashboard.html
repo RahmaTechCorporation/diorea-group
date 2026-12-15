@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Tableau de bord — DIOREA GROUP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <!-- Écran de connexion -->
+  <section id="login" class="min-h-screen grid place-items-center px-5">
+    <form id="login-form" class="card w-full max-w-sm text-center">
+      <div class="brand mb-6">DIOREA <small>GROUP</small></div>
+      <h1 class="serif text-2xl mb-2">Espace gestion</h1>
+      <p class="muted text-sm mb-6">Entrez votre code d’accès.</p>
+      <input id="login-pin" class="field text-center mb-4" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Code" required>
+      <button class="primary w-full" type="submit">Entrer</button>
+      <p id="login-error" class="text-sm mt-4 text-red-300" role="alert"></p>
+      <p class="muted text-xs mt-6">Code par défaut : 1234 — à changer dans Réglages.</p>
+    </form>
+  </section>
+
+  <div id="app" class="dash" hidden>
+    <aside class="side">
+      <a href="index.html" class="brand mb-6 px-3 block">DIOREA <small style="text-align:left">GROUP</small></a>
+      <button class="tab active" data-tab="overview"><i data-lucide="layout-dashboard" width="18"></i> Vue d’ensemble</button>
+      <button class="tab" data-tab="requests"><i data-lucide="inbox" width="18"></i> Demandes <span id="badge-new" class="badge" hidden></span></button>
+      <button class="tab" data-tab="products"><i data-lucide="package" width="18"></i> Produits</button>
+      <button class="tab" data-tab="settings"><i data-lucide="settings" width="18"></i> Réglages</button>
+      <div class="side-foot mt-auto grid gap-1">
+        <a href="index.html" class="tab" target="_blank"><i data-lucide="external-link" width="18"></i> Voir le site</a>
+        <button id="logout" class="tab"><i data-lucide="log-out" width="18"></i> Déconnexion</button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <!-- VUE D'ENSEMBLE -->
+      <section id="tab-overview" class="tab-view">
+        <p class="eyebrow">TABLEAU DE BORD</p>
+        <h1 class="page-heading !text-4xl">Bonjour 👋</h1>
+        <p class="muted mb-8">Voici l’activité de votre boutique.</p>
+        <div class="kpis mb-6">
+          <div class="kpi"><p class="eyebrow">Demandes</p><p id="kpi-total" class="v">0</p><p id="kpi-total-s" class="s"></p></div>
+          <div class="kpi"><p class="eyebrow">À traiter</p><p id="kpi-new" class="v">0</p><p class="s">statut « nouveau »</p></div>
+          <div class="kpi"><p class="eyebrow">Commandes</p><p id="kpi-orders" class="v">0</p><p id="kpi-orders-s" class="s"></p></div>
+          <div class="kpi"><p class="eyebrow">Produits en ligne</p><p id="kpi-products" class="v">0</p><p id="kpi-products-s" class="s"></p></div>
+        </div>
+        <div class="grid lg:grid-cols-2 gap-6">
+          <div class="card">
+            <h2 class="serif text-xl mb-1">Demandes — 14 derniers jours</h2>
+            <p class="muted text-xs mb-4">Nombre de demandes reçues par jour</p>
+            <div id="chart-days" class="flex items-end gap-1 h-40"></div>
+            <div id="chart-days-labels" class="flex justify-between muted text-[10px] mt-2"></div>
+          </div>
+          <div class="card">
+            <h2 class="serif text-xl mb-1">Produits les plus demandés</h2>
+            <p class="muted text-xs mb-4">D’après le champ « produit » des demandes</p>
+            <div id="chart-products"></div>
+          </div>
+        </div>
+        <div class="card mt-6">
+          <div class="flex justify-between items-center mb-3">
+            <h2 class="serif text-xl">Dernières demandes</h2>
+            <button class="muted text-sm underline" data-goto="requests">Tout voir</button>
+          </div>
+          <div id="recent"></div>
+        </div>
+      </section>
+
+      <!-- DEMANDES -->
+      <section id="tab-requests" class="tab-view" hidden>
+        <p class="eyebrow">CLIENTS</p>
+        <h1 class="page-heading !text-4xl">Demandes &amp; commandes</h1>
+        <div class="flex flex-wrap gap-3 items-end my-6">
+          <div class="w-full sm:w-64"><label class="label" for="req-search">Rechercher</label><input id="req-search" class="field" type="search" placeholder="Nom, produit, e-mail…"></div>
+          <div><label class="label" for="req-type">Type</label><select id="req-type" class="field"><option value="">Tous</option><option value="devis">Devis</option><option value="commande">Commande</option></select></div>
+          <div><label class="label" for="req-status">Statut</label><select id="req-status" class="field"><option value="">Tous</option><option value="nouveau">Nouveau</option><option value="en_cours">En cours</option><option value="traite">Traité</option><option value="annule">Annulé</option></select></div>
+          <button id="export-csv" class="secondary ml-auto"><i data-lucide="download" width="16"></i> Exporter CSV</button>
+        </div>
+        <div class="card overflow-x-auto !p-2">
+          <table class="table">
+            <thead><tr><th>Date</th><th>Client</th><th>Produit</th><th>Type</th><th>Statut</th><th>Montant</th></tr></thead>
+            <tbody id="req-rows"></tbody>
+          </table>
+          <p id="req-empty" class="muted text-center py-10" hidden>Aucune demande pour le moment.</p>
+        </div>
+      </section>
+
+      <!-- PRODUITS -->
+      <section id="tab-products" class="tab-view" hidden>
+        <p class="eyebrow">CATALOGUE</p>
+        <div class="flex flex-wrap justify-between items-end gap-4 mb-6">
+          <h1 class="page-heading !text-4xl !mb-0">Produits</h1>
+          <button id="add-product" class="primary"><i data-lucide="plus" width="16"></i> Nouveau produit</button>
+        </div>
+        <div class="card overflow-x-auto !p-2">
+          <table class="table">
+            <thead><tr><th></th><th>Produit</th><th>Catégorie</th><th>Vente</th><th>Prix</th><th>Visible</th><th></th></tr></thead>
+            <tbody id="prod-rows"></tbody>
+          </table>
+        </div>
+        <button id="reset-products" class="muted text-xs underline mt-4">Restaurer les produits d’origine</button>
+      </section>
+
+      <!-- RÉGLAGES -->
+      <section id="tab-settings" class="tab-view" hidden>
+        <p class="eyebrow">CONFIGURATION</p>
+        <h1 class="page-heading !text-4xl">Réglages</h1>
+        <form id="settings-form" class="card grid sm:grid-cols-2 gap-5 max-w-3xl mt-6">
+          <div><label class="label" for="set-tiktok">TikTok (nom du compte, sans @)</label><input id="set-tiktok" class="field" placeholder="dior_designer"></div>
+          <div><label class="label" for="set-instagram">Instagram (nom du compte)</label><input id="set-instagram" class="field" placeholder="diorea.group"></div>
+          <div><label class="label" for="set-whatsapp">Numéro WhatsApp</label><input id="set-whatsapp" class="field" placeholder="221770000000" inputmode="tel"><p class="muted text-xs mt-2">Avec l’indicatif pays, sans + ni espaces. Les clients pourront vous envoyer leur demande directement.</p></div>
+          <div><label class="label" for="set-email">E-mail de contact</label><input id="set-email" class="field" type="email" placeholder="contact@exemple.com"></div>
+          <div><label class="label" for="set-pin">Code d’accès au tableau de bord</label><input id="set-pin" class="field" required minlength="4"></div>
+          <div class="sm:col-span-2"><button class="primary" type="submit">Enregistrer</button></div>
+        </form>
+        <div class="notice mt-6 max-w-3xl text-sm leading-relaxed">
+          <strong>Important :</strong> ce site est 100 % statique (GitHub Pages). Les produits, réglages et demandes sont enregistrés
+          <em>dans le navigateur</em> où ils ont été saisis. Les demandes de vos clients arrivent donc surtout par WhatsApp
+          (bouton affiché après l’envoi). Pour centraliser toutes les demandes ici, il faut brancher une base de données — voir le README.
+        </div>
+        <div class="card mt-6 max-w-3xl">
+          <h2 class="serif text-xl mb-2">Sauvegarde</h2>
+          <p class="muted text-sm mb-4">Exportez ou importez toutes les données (produits, demandes, réglages).</p>
+          <div class="flex flex-wrap gap-3">
+            <button id="backup-export" class="secondary"><i data-lucide="download" width="16"></i> Exporter (.json)</button>
+            <label class="secondary cursor-pointer"><i data-lucide="upload" width="16"></i> Importer<input id="backup-import" type="file" accept="application/json" hidden></label>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Panneau latéral (détail demande / édition produit) -->
+  <div id="drawer-bg" class="drawer-bg" hidden>
+    <div id="drawer" class="drawer" role="dialog" aria-modal="true"></div>
+  </div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="assets/store.js"></script>
+  <script src="assets/dashboard.js"></script>
+</body>
+</html>
