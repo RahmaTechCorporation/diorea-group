@@ -35,7 +35,7 @@
   ];
 
   const DEFAULT_SETTINGS = {
-    whatsapp: "",      // ex. 221770000000 (indicatif pays, sans + ni espaces)
+    whatsapp: "221709362524", // indicatif pays, sans + ni espaces
     tiktok: "dior_designer", // nom du compte TikTok, sans @
     instagram: "",     // ex. diorea.group
     email: "",         // ex. contact@diorea.com
