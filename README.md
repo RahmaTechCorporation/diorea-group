@@ -14,30 +14,38 @@ Site statique (HTML/CSS/JS, sans serveur) prêt pour **GitHub Pages**.
    et le tableau de bord sur `.../dashboard.html`.
 
 ## Tableau de bord
-- Code d’accès par défaut : **1234** → à changer dans **Réglages**.
+- Mode navigateur : code **1234** (à changer dans Réglages). Mode Supabase : e-mail + mot de passe administrateur.
 - Vue d’ensemble : nombre de demandes, commandes, graphique sur 14 jours, produits les plus demandés.
 - Demandes : recherche, filtres, changement de statut (nouveau / en cours / traité / annulé),
   notes internes, réponse par WhatsApp ou e-mail, export CSV.
 - Produits : ajout, modification, suppression, masquer/afficher, prix, image (URL).
 - Réglages : TikTok, Instagram, WhatsApp, e-mail, code d’accès, sauvegarde/import JSON.
 
-## ⚠️ Limite importante
-GitHub Pages ne fournit pas de base de données. Les données sont enregistrées **dans le navigateur**
-(localStorage) : les produits modifiés et les demandes ne sont visibles que sur l’appareil où ils ont été saisis,
-et le code d’accès n’est pas une vraie sécurité.
+## Base de données en ligne (Supabase) — pour que tout soit public
+Sans configuration, le site fonctionne en **mode navigateur** : les données restent sur l'appareil.
+Pour que produits, photos, réglages et demandes soient partagés avec tous les visiteurs :
 
-Solution en place : en renseignant votre **numéro WhatsApp** dans Réglages, chaque client voit un bouton
-« Envoyer aussi par WhatsApp » après sa demande — vous la recevez directement sur votre téléphone.
+1. Créez un compte gratuit sur https://supabase.com puis un **New project** (région : Europe).
+2. **SQL Editor → New query** : collez tout le fichier `supabase/setup.sql`,
+   remplacez `VOTRE-EMAIL@exemple.com` (dernière ligne) par votre e-mail, puis **Run**.
+3. **Authentication → Users → Add user → Create new user** : même e-mail + un mot de passe solide
+   (cochez « Auto Confirm User »).
+4. **Authentication → Sign In / Providers** : désactivez **« Allow new users to sign up »**.
+5. **Project Settings → API** : copiez *Project URL* et la clé *anon / publishable*
+   dans `assets/config.js` (jamais la clé *service_role / secret*).
 
-Pour centraliser toutes les demandes de tous les visiteurs dans le tableau de bord, il faudra brancher
-un service de base de données (ex. Supabase ou Firebase) — le fichier `assets/store.js` est le seul à modifier.
+Le tableau de bord demande alors l'e-mail et le mot de passe administrateur.
+Seul l'e-mail inscrit dans la table `admins` peut modifier les données ; les visiteurs peuvent
+seulement voir les produits et envoyer une demande.
 
 ## Structure
 ```
 index.html          site public
 dashboard.html      tableau de bord
 assets/style.css    styles
-assets/store.js     données (produits par défaut, demandes, réglages)
+assets/config.js    connexion Supabase (URL + clé publique)
+assets/store.js     données : mode navigateur ou Supabase
+supabase/setup.sql  création des tables, règles de sécurité et stockage des photos
 assets/site.js      logique du site
 assets/dashboard.js logique du tableau de bord
 ```

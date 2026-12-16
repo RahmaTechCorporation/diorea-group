@@ -17,11 +17,11 @@
     <form id="login-form" class="card w-full max-w-sm text-center">
       <div class="brand mb-6">DIOREA <small>GROUP</small></div>
       <h1 class="serif text-2xl mb-2">Espace gestion</h1>
-      <p class="muted text-sm mb-6">Entrez votre code d’accès.</p>
-      <input id="login-pin" class="field text-center mb-4" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Code" required>
+      <input id="login-email" class="field text-center mb-3" type="email" autocomplete="username" placeholder="E-mail" hidden>
+      <input id="login-pin" class="field text-center mb-4" type="password" autocomplete="current-password" placeholder="Code" required>
       <button class="primary w-full" type="submit">Entrer</button>
       <p id="login-error" class="text-sm mt-4 text-red-300" role="alert"></p>
-      <p class="muted text-xs mt-6">Code par défaut : 1234 — à changer dans Réglages.</p>
+      <p id="login-hint" class="muted text-xs mt-6"></p>
     </form>
   </section>
 
@@ -116,14 +116,10 @@
           <div><label class="label" for="set-instagram">Instagram (nom du compte)</label><input id="set-instagram" class="field" placeholder="diorea.group"></div>
           <div><label class="label" for="set-whatsapp">Numéro WhatsApp</label><input id="set-whatsapp" class="field" placeholder="221770000000" inputmode="tel"><p class="muted text-xs mt-2">Avec l’indicatif pays, sans + ni espaces. Les clients pourront vous envoyer leur demande directement.</p></div>
           <div><label class="label" for="set-email">E-mail de contact</label><input id="set-email" class="field" type="email" placeholder="contact@exemple.com"></div>
-          <div><label class="label" for="set-pin">Code d’accès au tableau de bord</label><input id="set-pin" class="field" required minlength="4"></div>
+          <div id="pin-wrap"><label class="label" for="set-pin">Code d’accès au tableau de bord</label><input id="set-pin" class="field" minlength="4"></div>
           <div class="sm:col-span-2"><button class="primary" type="submit">Enregistrer</button></div>
         </form>
-        <div class="notice mt-6 max-w-3xl text-sm leading-relaxed">
-          <strong>Important :</strong> ce site est 100 % statique (GitHub Pages). Les produits, réglages et demandes sont enregistrés
-          <em>dans le navigateur</em> où ils ont été saisis. Les demandes de vos clients arrivent donc surtout par WhatsApp
-          (bouton affiché après l’envoi). Pour centraliser toutes les demandes ici, il faut brancher une base de données — voir le README.
-        </div>
+        <p id="mode-note" class="notice mt-6 max-w-3xl text-sm leading-relaxed"></p>
         <div class="card mt-6 max-w-3xl">
           <h2 class="serif text-xl mb-2">Sauvegarde</h2>
           <p class="muted text-sm mb-4">Exportez ou importez toutes les données (produits, demandes, réglages).</p>
@@ -142,6 +138,8 @@
   </div>
   <div id="toast" class="toast" hidden></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+  <script src="assets/config.js"></script>
   <script src="assets/store.js"></script>
   <script src="assets/dashboard.js"></script>
 </body>

@@ -2,8 +2,21 @@
   const S = window.DioreaStore;
   const $ = (id) => document.getElementById(id);
   const STATUS = { nouveau: "Nouveau", en_cours: "En cours", traite: "Traité", annule: "Annulé" };
-  const AUTH_KEY = "diorea.auth";
   let currentTab = "overview";
+  // Copie des données en mémoire, rechargée après chaque modification
+  const D = { products: [], requests: [], settings: {} };
+  async function reload() {
+    try {
+      const [products, requests, settings] = await Promise.all([S.getProducts(), S.getRequests(), S.getSettings()]);
+      Object.assign(D, { products, requests, settings });
+    } catch (e) { console.warn(e); toast("Erreur de chargement : " + e.message); }
+  }
+  // Exécute une modification, affiche un message, puis recharge tout
+  async function act(fn, okMsg) {
+    try { await fn(); if (okMsg) toast(okMsg); }
+    catch (e) { console.warn(e); toast("Erreur : " + e.message); return false; }
+    await refresh(); return true;
+  }
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -20,17 +33,28 @@
   function pill(cls, text) { return el("span", "pill " + cls, text); }
 
   /* ---------- Connexion ---------- */
-  function checkAuth() {
-    const ok = sessionStorage.getItem(AUTH_KEY) === "1";
+  // Écran de connexion : e-mail + mot de passe en ligne, code en mode local
+  $("login-email").hidden = !S.remote; $("login-email").required = S.remote;
+  $("login-pin").placeholder = S.remote ? "Mot de passe" : "Code";
+  $("login-pin").removeAttribute("inputmode");
+  $("login-hint").textContent = S.remote
+    ? "Connectez-vous avec le compte administrateur créé dans Supabase."
+    : "Mode navigateur — code par défaut : 1234 (à changer dans Réglages).";
+  $("mode-note").textContent = S.remote
+    ? "✅ Base de données en ligne active : produits, photos, réglages et demandes sont partagés avec tous les visiteurs."
+    : "Mode navigateur : les données restent sur cet appareil. Branchez Supabase (voir README) pour les rendre visibles par tous.";
+  async function checkAuth() {
+    const ok = await S.isLoggedIn();
     $("login").hidden = ok; $("app").hidden = !ok;
-    if (ok) renderAll();
+    if (ok) { await reload(); renderAll(); }
   }
-  $("login-form").addEventListener("submit", (e) => {
+  $("login-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    if ($("login-pin").value === S.getSettings().pin) { sessionStorage.setItem(AUTH_KEY, "1"); checkAuth(); }
-    else $("login-error").textContent = "Code incorrect.";
+    $("login-error").textContent = "";
+    const err = await S.login($("login-email").value.trim(), $("login-pin").value);
+    if (err) $("login-error").textContent = err; else checkAuth();
   });
-  $("logout").addEventListener("click", () => { sessionStorage.removeItem(AUTH_KEY); location.reload(); });
+  $("logout").addEventListener("click", async () => { await S.logout(); location.reload(); });
 
   /* ---------- Onglets ---------- */
   function goTab(tab) {
@@ -44,7 +68,7 @@
 
   /* ---------- Vue d'ensemble ---------- */
   function renderOverview() {
-    const reqs = S.getRequests(), prods = S.getProducts();
+    const reqs = D.requests, prods = D.products;
     const newCount = reqs.filter((r) => r.status === "nouveau").length;
     const orders = reqs.filter((r) => r.type === "commande");
     const weekAgo = Date.now() - 7 * 864e5;
@@ -120,7 +144,7 @@
   /* ---------- Demandes ---------- */
   function filteredRequests() {
     const q = $("req-search").value.trim().toLowerCase(), t = $("req-type").value, s = $("req-status").value;
-    return S.getRequests().filter((r) =>
+    return D.requests.filter((r) =>
       (!t || r.type === t) && (!s || r.status === s) &&
       `${r.name} ${r.email} ${r.phone} ${r.product} ${r.id}`.toLowerCase().includes(q));
   }
@@ -141,10 +165,7 @@
   }
   ["req-search", "req-type", "req-status"].forEach((id) => $(id).addEventListener("input", renderRequests));
 
-  function updateRequest(id, patch) {
-    const list = S.getRequests().map((r) => (r.id === id ? { ...r, ...patch } : r));
-    S.saveRequests(list);
-  }
+  const updateRequest = (id, patch, msg) => act(() => S.updateRequest(id, patch), msg);
 
   function openDrawer(build) {
     const d = $("drawer"); d.replaceChildren(); build(d);
@@ -155,7 +176,7 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
 
   function openRequest(id) {
-    const r = S.getRequests().find((x) => x.id === id);
+    const r = D.requests.find((x) => x.id === id);
     if (!r) return;
     openDrawer((d) => {
       const head = el("div", "flex justify-between items-start mb-4");
@@ -168,7 +189,7 @@
       const sel = el("select", "field");
       Object.entries(STATUS).forEach(([k, v]) => { const o = el("option", null, v); o.value = k; sel.append(o); });
       sel.value = r.status;
-      sel.onchange = () => { updateRequest(r.id, { status: sel.value }); toast("Statut mis à jour"); };
+      sel.onchange = () => updateRequest(r.id, { status: sel.value }, "Statut mis à jour");
       st.append(sel); d.append(st);
 
       const actions = el("div", "flex flex-wrap gap-2 mb-2");
@@ -192,11 +213,11 @@
 
       const notesWrap = el("div", "mt-6"); notesWrap.append(el("label", "label", "Notes internes"));
       const notes = el("textarea", "field min-h-24"); notes.value = r.notes || "";
-      notes.onchange = () => { updateRequest(r.id, { notes: notes.value }); toast("Note enregistrée"); };
+      notes.onchange = () => updateRequest(r.id, { notes: notes.value }, "Note enregistrée");
       notesWrap.append(notes); d.append(notesWrap);
 
       const del = el("button", "text-sm text-red-300 underline mt-8", "Supprimer cette demande");
-      del.onclick = () => { if (confirm("Supprimer définitivement cette demande ?")) { S.saveRequests(S.getRequests().filter((x) => x.id !== r.id)); closeDrawer(); toast("Demande supprimée"); } };
+      del.onclick = async () => { if (confirm("Supprimer définitivement cette demande ?") && await act(() => S.deleteRequest(r.id), "Demande supprimée")) closeDrawer(); };
       d.append(del);
     });
   }
@@ -212,12 +233,12 @@
   /* ---------- Produits ---------- */
   function renderProducts() {
     const body = $("prod-rows"); body.replaceChildren();
-    S.getProducts().forEach((p) => {
+    D.products.forEach((p) => {
       const tr = el("tr");
       const imgTd = el("td"); const img = el("img", "thumb-sm"); img.src = p.image || ""; img.alt = ""; imgTd.append(img);
       const vis = el("td"); const chk = el("input"); chk.type = "checkbox"; chk.checked = p.visible !== false; chk.className = "w-4 h-4 accent-[#b5a493]";
       chk.setAttribute("aria-label", "Visible sur le site : " + p.name);
-      chk.onchange = () => { saveProduct({ ...p, visible: chk.checked }); toast(chk.checked ? "Produit affiché" : "Produit masqué"); };
+      chk.onchange = () => act(() => S.saveProduct({ ...p, visible: chk.checked }), chk.checked ? "Produit affiché" : "Produit masqué");
       vis.append(chk);
       const act = el("td"); const edit = el("button", "underline text-[#e9dfd2]", "Modifier"); edit.onclick = () => openProductEditor(p.id); act.append(edit);
       tr.append(imgTd, el("td", "font-semibold", p.name), el("td", null, S.CATEGORIES[p.category]),
@@ -225,32 +246,8 @@
       body.append(tr);
     });
   }
-  function saveProduct(p) {
-    const list = S.getProducts();
-    const i = list.findIndex((x) => x.id === p.id);
-    if (i >= 0) list[i] = p; else list.push(p);
-    S.saveProducts(list);
-  }
-
-  /* Réduit la photo (1200 px max, JPEG) pour qu'elle tienne dans le navigateur */
-  function compressImage(f, max = 1200, quality = 0.8) {
-    return new Promise((resolve, reject) => {
-      const url = URL.createObjectURL(f), img = new Image();
-      img.onload = () => {
-        const k = Math.min(1, max / Math.max(img.width, img.height));
-        const c = document.createElement("canvas");
-        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        resolve(c.toDataURL("image/jpeg", quality));
-      };
-      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("image")); };
-      img.src = url;
-    });
-  }
-
   function openProductEditor(id) {
-    const existing = S.getProducts().find((p) => p.id === id);
+    const existing = D.products.find((p) => p.id === id);
     const p = existing || { id: S.uid("prod"), name: "", category: "impression", mode: "quote", price: 0, tagline: "", description: "", options: "", image: "", alt: "", visible: true };
     openDrawer((d) => {
       const head = el("div", "flex justify-between items-start mb-6");
@@ -290,10 +287,12 @@
         const f = file.files[0]; if (!f) return;
         imgMsg.textContent = "Préparation de la photo…";
         try {
-          image.value = await compressImage(f);
+          save.disabled = true;
+          image.value = await S.uploadImage(f);
           preview.src = image.value; link.value = "";
-          imgMsg.textContent = "Photo importée (" + Math.round(image.value.length * 0.75 / 1024) + " Ko) : « " + f.name + " ».";
-        } catch (e) { imgMsg.textContent = "Impossible de lire cette image. Essayez un JPG ou un PNG."; }
+          imgMsg.textContent = "Photo importée : « " + f.name + " ».";
+        } catch (e) { console.warn(e); imgMsg.textContent = "Impossible d’importer cette image (" + e.message + "). Essayez un JPG ou un PNG."; }
+        save.disabled = false;
         file.value = "";
       };
       imgWrap.append(image, preview, pick, imgMsg, link);
@@ -305,45 +304,50 @@
       const msg = el("p", "text-sm text-red-300");
       const save = el("button", "primary", "Enregistrer"); save.type = "submit";
       form.append(msg, save);
-      form.onsubmit = (e) => {
+      form.onsubmit = async (e) => {
         e.preventDefault();
         const data = Object.fromEntries(new FormData(form));
         const pr = Number(price.value);
         if (data.mode === "direct" && !(pr > 0)) { msg.textContent = "Indiquez un prix positif pour l’achat direct."; return; }
-        try { saveProduct({ ...p, ...data, price: data.mode === "direct" ? pr : 0 }); }
-        catch (err) { msg.textContent = "Mémoire du navigateur pleine : supprimez des photos ou utilisez des images plus légères."; return; }
-        closeDrawer(); toast("Produit enregistré");
+        save.disabled = true;
+        try { await S.saveProduct({ ...p, ...data, price: data.mode === "direct" ? pr : 0 }); }
+        catch (err) {
+          save.disabled = false;
+          msg.textContent = S.remote ? "Erreur : " + err.message : "Mémoire du navigateur pleine : supprimez des photos ou utilisez des images plus légères.";
+          return;
+        }
+        closeDrawer(); toast("Produit enregistré"); refresh();
       };
       d.append(form);
 
       if (existing) {
         const del = el("button", "text-sm text-red-300 underline mt-8", "Supprimer ce produit");
-        del.onclick = () => { if (confirm("Supprimer « " + p.name + " » ?")) { S.saveProducts(S.getProducts().filter((x) => x.id !== p.id)); closeDrawer(); toast("Produit supprimé"); } };
+        del.onclick = async () => { if (confirm("Supprimer « " + p.name + " » ?") && await act(() => S.deleteProduct(p.id), "Produit supprimé")) closeDrawer(); };
         d.append(del);
       }
     });
   }
   $("add-product").addEventListener("click", () => openProductEditor(null));
   $("reset-products").addEventListener("click", () => {
-    if (confirm("Remplacer tous les produits par ceux d’origine ?")) { S.resetProducts(); toast("Produits restaurés"); }
+    if (confirm("Remettre les produits d’origine (les vôtres sont conservés) ?")) act(() => S.replaceProducts([...S.DEFAULT_PRODUCTS, ...D.products.filter((p) => !S.DEFAULT_PRODUCTS.some((d) => d.id === p.id))]), "Produits d’origine restaurés");
   });
 
   /* ---------- Réglages ---------- */
   function renderSettings() {
-    const s = S.getSettings();
+    const s = D.settings;
+    $("pin-wrap").hidden = S.remote;
     $("set-tiktok").value = s.tiktok; $("set-instagram").value = s.instagram;
     $("set-whatsapp").value = s.whatsapp; $("set-email").value = s.email; $("set-pin").value = s.pin;
   }
   $("settings-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    S.saveSettings({
+    act(() => S.saveSettings({
       tiktok: $("set-tiktok").value.trim().replace(/^@/, ""),
       instagram: $("set-instagram").value.trim().replace(/^@/, ""),
       whatsapp: $("set-whatsapp").value.replace(/\D/g, ""),
       email: $("set-email").value.trim(),
-      pin: $("set-pin").value.trim(),
-    });
-    toast("Réglages enregistrés");
+      pin: $("set-pin").value.trim() || D.settings.pin,
+    }), "Réglages enregistrés");
   });
 
   function download(name, content, type) {
@@ -352,7 +356,7 @@
     a.download = name; a.click(); URL.revokeObjectURL(a.href);
   }
   $("backup-export").addEventListener("click", () => {
-    const data = { products: S.getProducts(), requests: S.getRequests(), settings: S.getSettings(), exported_at: new Date().toISOString() };
+    const data = { products: D.products, requests: D.requests, settings: D.settings, exported_at: new Date().toISOString() };
     download("diorea-sauvegarde.json", JSON.stringify(data, null, 2), "application/json");
   });
   $("backup-import").addEventListener("change", async (e) => {
@@ -361,16 +365,20 @@
       const data = JSON.parse(await file.text());
       if (!Array.isArray(data.products) || !Array.isArray(data.requests)) throw new Error();
       if (!confirm("Remplacer les données actuelles par cette sauvegarde ?")) return;
-      S.saveProducts(data.products); S.saveRequests(data.requests);
-      if (data.settings) S.saveSettings(data.settings);
-      toast("Sauvegarde importée");
+      await act(async () => {
+        await S.replaceProducts(data.products); await S.replaceRequests(data.requests);
+        if (data.settings) await S.saveSettings({ ...D.settings, ...data.settings });
+      }, "Sauvegarde importée");
     } catch { toast("Fichier invalide"); }
     e.target.value = "";
   });
 
   /* ---------- Rendu global ---------- */
   function renderAll() { renderOverview(); renderRequests(); renderProducts(); renderSettings(); icons(); }
-  window.addEventListener("diorea:change", () => { if (!$("app").hidden) { renderOverview(); renderRequests(); renderProducts(); icons(); } });
+  async function refresh() { await reload(); renderOverview(); renderRequests(); renderProducts(); icons(); }
+  // Mode local : autre onglet modifié. Mode en ligne : actualisation toutes les 60 s
+  window.addEventListener("storage", () => { if (!$("app").hidden && !S.remote) refresh(); });
+  setInterval(() => { if (!$("app").hidden && S.remote && document.visibilityState === "visible") refresh(); }, 60000);
 
   document.addEventListener("DOMContentLoaded", () => { icons(); checkAuth(); });
 })();

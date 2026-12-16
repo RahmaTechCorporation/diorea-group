@@ -3,12 +3,6 @@
    Pour recevoir les demandes de tous les visiteurs, branchez un backend
    (voir README.md). */
 (function () {
-  const KEYS = {
-    products: "diorea.products.v1",
-    requests: "diorea.requests.v1",
-    settings: "diorea.settings.v1",
-  };
-
   const CATEGORIES = {
     impression: "Impression",
     personnalisation: "Personnalisation",
@@ -42,50 +36,129 @@
     pin: "1234",       // code d'accès au tableau de bord (à changer)
   };
 
+  const emit = (key) => window.dispatchEvent(new CustomEvent("diorea:change", { detail: { key } }));
+  const uid = (prefix) => prefix + "-" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
+
+  /* Réduit une photo (1200 px max, JPEG) avant de l'enregistrer */
+  function compressImage(file, max = 1200, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob((b) => (b ? resolve(b) : reject(new Error("image"))), "image/jpeg", quality);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("image")); };
+      img.src = url;
+    });
+  }
+  const blobToDataUrl = (blob) => new Promise((res, rej) => {
+    const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob);
+  });
+
+  /* ================= Mode local (navigateur) ================= */
+  const KEYS = { products: "diorea.products.v1", requests: "diorea.requests.v1", settings: "diorea.settings.v1" };
   function read(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : structuredClone(fallback);
-    } catch (e) {
-      return structuredClone(fallback);
-    }
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : structuredClone(fallback); }
+    catch (e) { return structuredClone(fallback); }
   }
-  function write(key, value) {
-    localStorage.setItem(key, JSON.stringify(value));
-    window.dispatchEvent(new CustomEvent("diorea:change", { detail: { key } }));
-  }
-  function uid(prefix) {
-    return prefix + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  }
+  function write(key, value) { localStorage.setItem(key, JSON.stringify(value)); emit(key); }
+
+  const local = {
+    remote: false,
+    async getProducts() { return read(KEYS.products, DEFAULT_PRODUCTS); },
+    async saveProduct(p) {
+      const list = read(KEYS.products, DEFAULT_PRODUCTS);
+      const i = list.findIndex((x) => x.id === p.id);
+      if (i >= 0) list[i] = p; else list.push(p);
+      write(KEYS.products, list);
+    },
+    async deleteProduct(id) { write(KEYS.products, read(KEYS.products, DEFAULT_PRODUCTS).filter((x) => x.id !== id)); },
+    async replaceProducts(list) { write(KEYS.products, list); },
+    async getRequests() { return read(KEYS.requests, []); },
+    async addRequest(record) {
+      const full = { id: uid("REQ"), status: "nouveau", created_at: new Date().toISOString(), ...record };
+      const list = read(KEYS.requests, []); list.unshift(full); write(KEYS.requests, list);
+      return full;
+    },
+    async updateRequest(id, patch) { write(KEYS.requests, read(KEYS.requests, []).map((r) => (r.id === id ? { ...r, ...patch } : r))); },
+    async deleteRequest(id) { write(KEYS.requests, read(KEYS.requests, []).filter((r) => r.id !== id)); },
+    async replaceRequests(list) { write(KEYS.requests, list); },
+    async getSettings() { return { ...DEFAULT_SETTINGS, ...read(KEYS.settings, {}) }; },
+    async saveSettings(s) { write(KEYS.settings, s); },
+    async uploadImage(file) { return blobToDataUrl(await compressImage(file)); },
+    // Connexion par code (mode local uniquement)
+    async isLoggedIn() { return sessionStorage.getItem("diorea.auth") === "1"; },
+    async login(_email, pin) {
+      const ok = pin === (await local.getSettings()).pin;
+      if (ok) sessionStorage.setItem("diorea.auth", "1");
+      return ok ? null : "Code incorrect.";
+    },
+    async logout() { sessionStorage.removeItem("diorea.auth"); },
+  };
+  window.addEventListener("storage", (e) => { if (Object.values(KEYS).includes(e.key)) emit(e.key); });
+
+  /* ================= Mode en ligne (Supabase) ================= */
+  const cfg = window.DIOREA_CONFIG || {};
+  const sb = cfg.supabaseUrl && cfg.supabaseKey && window.supabase
+    ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey) : null;
+
+  const check = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
+  const PRODUCT_COLS = ["id", "name", "category", "mode", "price", "tagline", "description", "options", "image", "alt", "visible", "position"];
+  const pick = (o, cols) => Object.fromEntries(cols.filter((c) => c in o).map((c) => [c, o[c]]));
+
+  const remote = sb && {
+    remote: true,
+    async getProducts() { return check(await sb.from("products").select("*").order("position").order("created_at")); },
+    async saveProduct(p) {
+      const row = pick({ ...p, price: Number(p.price) || 0 }, PRODUCT_COLS);
+      check(await sb.from("products").upsert(row)); emit("products");
+    },
+    async deleteProduct(id) { check(await sb.from("products").delete().eq("id", id)); emit("products"); },
+    async replaceProducts(list) {
+      check(await sb.from("products").upsert(list.map((p, i) => pick({ position: i, ...p }, PRODUCT_COLS)))); emit("products");
+    },
+    async getRequests() { return check(await sb.from("requests").select("*").order("created_at", { ascending: false })); },
+    async addRequest(record) {
+      // Le visiteur ne peut pas relire la table : l'identifiant est créé ici
+      const full = { id: uid("REQ"), ...record };
+      check(await sb.from("requests").insert(full));
+      return full;
+    },
+    async updateRequest(id, patch) { check(await sb.from("requests").update(patch).eq("id", id)); emit("requests"); },
+    async deleteRequest(id) { check(await sb.from("requests").delete().eq("id", id)); emit("requests"); },
+    async replaceRequests(list) { check(await sb.from("requests").upsert(list)); emit("requests"); },
+    async getSettings() {
+      const rows = check(await sb.from("settings").select("tiktok,instagram,whatsapp,email").eq("id", 1));
+      return { ...DEFAULT_SETTINGS, pin: "", ...(rows[0] || {}) };
+    },
+    async saveSettings(s) {
+      check(await sb.from("settings").upsert({ id: 1, tiktok: s.tiktok, instagram: s.instagram, whatsapp: s.whatsapp, email: s.email }));
+      emit("settings");
+    },
+    async uploadImage(file) {
+      const blob = await compressImage(file);
+      const path = "produits/" + uid("img").toLowerCase() + ".jpg";
+      check(await sb.storage.from("photos").upload(path, blob, { contentType: "image/jpeg", cacheControl: "31536000" }));
+      return sb.storage.from("photos").getPublicUrl(path).data.publicUrl;
+    },
+    async isLoggedIn() { return !!(await sb.auth.getSession()).data.session; },
+    async login(email, password) {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      return error ? "E-mail ou mot de passe incorrect." : null;
+    },
+    async logout() { await sb.auth.signOut(); },
+  };
 
   window.DioreaStore = {
     CATEGORIES,
     CATEGORY_DESCRIPTIONS,
+    DEFAULT_PRODUCTS,
     money: (n) => new Intl.NumberFormat("fr-FR").format(n || 0) + " FCFA",
     uid,
-
-    getProducts: () => read(KEYS.products, DEFAULT_PRODUCTS),
-    saveProducts: (list) => write(KEYS.products, list),
-    resetProducts: () => write(KEYS.products, DEFAULT_PRODUCTS),
-
-    getRequests: () => read(KEYS.requests, []),
-    saveRequests: (list) => write(KEYS.requests, list),
-    addRequest(record) {
-      const list = read(KEYS.requests, []);
-      const full = { id: uid("REQ"), status: "nouveau", created_at: new Date().toISOString(), ...record };
-      list.unshift(full);
-      write(KEYS.requests, list);
-      return full;
-    },
-
-    getSettings: () => ({ ...DEFAULT_SETTINGS, ...read(KEYS.settings, {}) }),
-    saveSettings: (s) => write(KEYS.settings, s),
+    ...(remote || local),
   };
-
-  // Synchronise les onglets ouverts (site + tableau de bord)
-  window.addEventListener("storage", (e) => {
-    if (Object.values(KEYS).includes(e.key)) {
-      window.dispatchEvent(new CustomEvent("diorea:change", { detail: { key: e.key } }));
-    }
-  });
 })();

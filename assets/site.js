@@ -2,7 +2,7 @@
   const S = window.DioreaStore;
   const $ = (id) => document.getElementById(id);
   const cart = {};
-  let products = S.getProducts();
+  let products = [];
   let activeProduct = null, activeFilter = "all", requestType = "devis";
 
   const byId = (id) => products.find((p) => p.id === id);
@@ -24,8 +24,18 @@
   }
 
   /* ---------- Réseaux sociaux ---------- */
+  let settings = {};
+  async function loadSettings() {
+    try { settings = await S.getSettings(); } catch (e) { console.warn(e); }
+    renderSocial();
+  }
+  async function loadProducts() {
+    try { products = await S.getProducts(); }
+    catch (e) { console.warn(e); products = S.DEFAULT_PRODUCTS; }
+    renderProducts(); updateCart();
+  }
   function renderSocial() {
-    const s = S.getSettings();
+    const s = settings;
     const links = [];
     if (s.tiktok) links.push({ icon: "music-2", label: "TikTok", href: "https://www.tiktok.com/@" + s.tiktok.replace(/^@/, "") });
     if (s.instagram) links.push({ icon: "instagram", label: "Instagram", href: "https://www.instagram.com/" + s.instagram.replace(/^@/, "") });
@@ -170,7 +180,7 @@
     show("quote");
   }
 
-  function submitRequest(event) {
+  async function submitRequest(event) {
     event.preventDefault();
     const f = event.currentTarget;
     const v = (n) => f.elements[n].value.trim();
@@ -187,11 +197,14 @@
       record.total = record.items.reduce((a, i) => a + i.price * i.quantity, 0);
     }
     let saved;
-    try { saved = S.addRequest(record); }
-    catch (e) { $("request-message").textContent = "Impossible d’enregistrer la demande. Réessayez."; return; }
+    const btn = $("submit-request");
+    btn.disabled = true; $("request-message").textContent = "Envoi en cours…";
+    try { saved = await S.addRequest(record); }
+    catch (e) { console.warn(e); $("request-message").textContent = "Impossible d’envoyer la demande. Vérifiez votre connexion et réessayez."; btn.disabled = false; return; }
+    btn.disabled = false;
 
     $("request-message").textContent = "Merci ! Votre demande a bien été enregistrée (réf. " + saved.id + ").";
-    const s = S.getSettings();
+    const s = settings;
     if (s.whatsapp) {
       const text = `Bonjour DIOREA GROUP, voici ma demande (${saved.id}) :\n` +
         `Type : ${record.type}\nNom : ${record.name}\nProduit : ${record.product}\n` +
@@ -209,7 +222,8 @@
   document.addEventListener("DOMContentLoaded", () => {
     $("year").textContent = new Date().getFullYear();
     renderSocial();
-    renderProducts();
+    loadSettings();
+    loadProducts();
     icons();
 
     document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => {
@@ -244,8 +258,8 @@
 
     // Mise à jour en direct si le tableau de bord modifie les produits ou réglages
     window.addEventListener("diorea:change", (e) => {
-      if (e.detail.key.includes("products")) { products = S.getProducts(); renderProducts(); updateCart(); }
-      if (e.detail.key.includes("settings")) renderSocial();
+      if (e.detail.key.includes("products")) loadProducts();
+      if (e.detail.key.includes("settings")) loadSettings();
     });
   });
 })();
