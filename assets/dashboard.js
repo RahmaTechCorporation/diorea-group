@@ -232,6 +232,23 @@
     S.saveProducts(list);
   }
 
+  /* Réduit la photo (1200 px max, JPEG) pour qu'elle tienne dans le navigateur */
+  function compressImage(f, max = 1200, quality = 0.8) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(f), img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("image")); };
+      img.src = url;
+    });
+  }
+
   function openProductEditor(id) {
     const existing = S.getProducts().find((p) => p.id === id);
     const p = existing || { id: S.uid("prod"), name: "", category: "impression", mode: "quote", price: 0, tagline: "", description: "", options: "", image: "", alt: "", visible: true };
@@ -258,12 +275,29 @@
       field("tagline", "Accroche courte");
       field("description", "Description", "textarea");
       field("options", "Caractéristiques & options", "textarea");
-      const image = field("image", "Image (chemin ou lien)");
-      image.placeholder = "images/mon-produit.jpg";
-      form.append(el("p", "muted text-xs -mt-2", "Photo envoyée dans le dossier « images » du dépôt GitHub : écrivez images/nom-du-fichier.jpg. Sinon, collez un lien https://…"));
-      const preview = el("img", "w-full rounded-xl aspect-[4/3] object-cover bg-[#332822]"); preview.src = p.image || ""; preview.alt = "Aperçu";
-      image.oninput = () => (preview.src = image.value);
-      form.append(preview);
+      // Image : depuis l'ordinateur / le téléphone, ou par lien
+      const imgWrap = el("div"); imgWrap.append(el("span", "label", "Photo du produit"));
+      const image = el("input"); image.type = "hidden"; image.name = "image"; image.value = p.image || "";
+      const preview = el("img", "w-full rounded-xl aspect-[4/3] object-cover bg-[#332822]"); preview.alt = "Aperçu de la photo"; preview.src = p.image || "";
+      const pick = el("label", "secondary w-full mt-3 cursor-pointer");
+      pick.innerHTML = '<i data-lucide="image-plus" width="16"></i> Choisir une photo sur mon appareil';
+      const file = el("input"); file.type = "file"; file.accept = "image/*"; file.hidden = true; pick.append(file);
+      const imgMsg = el("p", "muted text-xs mt-2");
+      const link = el("input", "field mt-3"); link.placeholder = "… ou collez un lien / images/nom.jpg";
+      link.value = (p.image || "").startsWith("data:") ? "" : (p.image || "");
+      link.oninput = () => { image.value = link.value.trim(); preview.src = image.value; imgMsg.textContent = ""; };
+      file.onchange = async () => {
+        const f = file.files[0]; if (!f) return;
+        imgMsg.textContent = "Préparation de la photo…";
+        try {
+          image.value = await compressImage(f);
+          preview.src = image.value; link.value = "";
+          imgMsg.textContent = "Photo importée (" + Math.round(image.value.length * 0.75 / 1024) + " Ko) : « " + f.name + " ».";
+        } catch (e) { imgMsg.textContent = "Impossible de lire cette image. Essayez un JPG ou un PNG."; }
+        file.value = "";
+      };
+      imgWrap.append(image, preview, pick, imgMsg, link);
+      form.append(imgWrap);
       field("alt", "Description de l’image (accessibilité)");
       const syncPrice = () => { price.disabled = mode.value !== "direct"; };
       mode.onchange = syncPrice; syncPrice();
@@ -276,7 +310,8 @@
         const data = Object.fromEntries(new FormData(form));
         const pr = Number(price.value);
         if (data.mode === "direct" && !(pr > 0)) { msg.textContent = "Indiquez un prix positif pour l’achat direct."; return; }
-        saveProduct({ ...p, ...data, price: data.mode === "direct" ? pr : 0 });
+        try { saveProduct({ ...p, ...data, price: data.mode === "direct" ? pr : 0 }); }
+        catch (err) { msg.textContent = "Mémoire du navigateur pleine : supprimez des photos ou utilisez des images plus légères."; return; }
         closeDrawer(); toast("Produit enregistré");
       };
       d.append(form);
