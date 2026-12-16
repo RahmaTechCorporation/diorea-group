@@ -96,6 +96,14 @@ create policy "photos_admin_update" on storage.objects for update to authenticat
 create policy "photos_admin_delete" on storage.objects for delete to authenticated
   using (bucket_id = 'photos' and public.is_admin());
 
+-- ---------- Accès de l'API (nécessaire si « Grant API access » est décoché) ----------
+grant usage on schema public to anon, authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+grant select on public.products, public.settings to anon, authenticated;
+grant insert on public.requests to anon, authenticated;
+grant select, insert, update, delete on public.products, public.requests, public.settings to authenticated;
+-- (la table admins reste inaccessible depuis le site)
+
 -- ---------- Données de départ ----------
 insert into public.settings (id, tiktok, whatsapp) values (1, 'dior_designer', '221709362524')
 on conflict (id) do nothing;
