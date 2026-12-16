@@ -258,7 +258,9 @@
       field("tagline", "Accroche courte");
       field("description", "Description", "textarea");
       field("options", "Caractéristiques & options", "textarea");
-      const image = field("image", "URL de l’image", "url");
+      const image = field("image", "Image (chemin ou lien)");
+      image.placeholder = "images/mon-produit.jpg";
+      form.append(el("p", "muted text-xs -mt-2", "Photo envoyée dans le dossier « images » du dépôt GitHub : écrivez images/nom-du-fichier.jpg. Sinon, collez un lien https://…"));
       const preview = el("img", "w-full rounded-xl aspect-[4/3] object-cover bg-[#332822]"); preview.src = p.image || ""; preview.alt = "Aperçu";
       image.oninput = () => (preview.src = image.value);
       form.append(preview);
