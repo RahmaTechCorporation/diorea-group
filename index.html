@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="assets/style.css?v=202612172100">
+  <link rel="stylesheet" href="assets/style.css?v=202612172130">
 </head>
 <body>
   <header class="topbar">
@@ -111,7 +111,7 @@
       <div class="page-intro">
         <p class="eyebrow">LA COLLECTION</p>
         <h1 id="catalog-heading" class="page-heading">Toutes les créations</h1>
-        <p id="catalog-description" class="muted max-w-2xl leading-relaxed">Explorez nos univers. Visuels et références présentés à titre d’exemple.</p>
+        <p id="catalog-description" class="muted max-w-2xl leading-relaxed">Explorez nos univers et nos créations.</p>
       </div>
       <div class="md:max-w-sm w-full mb-7">
         <label class="label" for="catalog-search">Rechercher dans la collection</label>
@@ -142,7 +142,6 @@
             <p class="text-sm text-[#2b2622] mb-2">Couleur : <strong id="detail-color-name"></strong></p>
             <div id="detail-colors" class="flex flex-wrap gap-1" role="radiogroup" aria-label="Choisir une couleur"></div>
           </div>
-          <p class="muted text-xs mt-4">Photographie illustrative. Visuels et disponibilités à confirmer.</p>
         </div>
         <div class="pt-3">
           <p id="detail-category" class="eyebrow"></p>
@@ -150,7 +149,7 @@
           <p id="detail-description" class="detail-info mb-8"></p>
           <div class="border-t border-b line py-6 mb-7">
             <p class="eyebrow mb-3">CARACTÉRISTIQUES &amp; OPTIONS</p>
-            <p id="detail-options" class="detail-info text-sm"></p>
+            <p id="detail-options" class="detail-info text-sm" style="white-space:pre-line"></p>
             <p class="muted text-sm mt-3">Formats, délais et livraison : à confirmer selon le projet.</p>
           </div>
           <p id="detail-price" class="serif text-3xl mb-6" hidden></p>
@@ -229,8 +228,8 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-  <script src="assets/config.js?v=202612172100"></script>
-  <script src="assets/store.js?v=202612172100"></script>
-  <script src="assets/site.js?v=202612172100"></script>
+  <script src="assets/config.js?v=202612172130"></script>
+  <script src="assets/store.js?v=202612172130"></script>
+  <script src="assets/site.js?v=202612172130"></script>
 </body>
 </html>

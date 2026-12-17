@@ -116,7 +116,7 @@
     activeFilter = category;
     $("catalog-heading").textContent = category === "all" ? "Toutes les créations" : S.CATEGORIES[category];
     $("catalog-description").textContent = category === "all"
-      ? "Explorez nos univers. Visuels et références présentés à titre d’exemple."
+      ? "Explorez nos univers et nos créations."
       : S.CATEGORY_DESCRIPTIONS[category];
     document.querySelectorAll(".filter").forEach((b) => b.classList.toggle("active", b.dataset.filter === category));
     updateResults();
