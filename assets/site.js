@@ -72,16 +72,13 @@
   }
 
   /* ---------- Catalogue ---------- */
-  function renderUniverses() {
-    const list = visible();
-    document.querySelectorAll("[data-cat-img]").forEach((img) => {
-      const p = list.find((x) => x.category === img.dataset.catImg && x.image);
-      if (p) { img.src = p.image; img.alt = p.alt || p.name; img.parentElement.classList.add("has-img"); }
-    });
+  function renderMonogram() {
+    const m = document.querySelector(".lx-hero .mono");
+    if (m && !m.childElementCount) m.innerHTML = "<span>DG</span>".repeat(168);
   }
+  renderMonogram();
 
   function renderProducts() {
-    renderUniverses();
     const grid = $("products");
     grid.replaceChildren();
     visible().forEach((p) => {
