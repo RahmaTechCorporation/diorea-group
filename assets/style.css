@@ -102,7 +102,7 @@ footer{border-top:1px solid var(--line);background:var(--cream);padding:55px 0 3
 
 /* ---------- Accueil : grande image + univers ---------- */
 .hero-banner{position:relative;min-height:clamp(560px,78vh,760px);display:flex;align-items:center;overflow:hidden;background:var(--bg)}
-.hero-bg{position:absolute;inset:0 0 0 30%;background:url("../images/hero.jpg") center/cover no-repeat}
+.hero-bg{position:absolute;inset:0 0 0 30%;background:url("../images/hero.jpg?v=2") center/cover no-repeat}
 .hero-bg:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 0%,#faf7f2e6 14%,#faf7f200 48%),linear-gradient(0deg,var(--bg) 0%,#faf7f200 22%)}
 .hero-inner{position:relative;padding-top:40px;padding-bottom:120px}
 .hero-banner .hero-text{max-width:640px}
