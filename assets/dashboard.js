@@ -291,7 +291,7 @@
           image.value = await S.uploadImage(f);
           preview.src = image.value; link.value = "";
           imgMsg.textContent = "Photo importée : « " + f.name + " ».";
-        } catch (e) { console.warn(e); imgMsg.textContent = "Impossible d’importer cette image (" + e.message + "). Essayez un JPG ou un PNG."; }
+        } catch (e) { console.warn(e); imgMsg.textContent = e.message === "image" ? "Impossible de lire cette image. Essayez un JPG ou un PNG." : "L’envoi de la photo a échoué : " + e.message; }
         save.disabled = false;
         file.value = "";
       };

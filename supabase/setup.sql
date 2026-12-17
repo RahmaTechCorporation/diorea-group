@@ -86,9 +86,13 @@ create policy "settings_admin" on public.settings for all to authenticated
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('photos', 'photos', true, 5242880, array['image/jpeg','image/png','image/webp'])
 on conflict (id) do nothing;
+drop policy if exists "photos_admin_select" on storage.objects;
 drop policy if exists "photos_admin_insert" on storage.objects;
 drop policy if exists "photos_admin_update" on storage.objects;
 drop policy if exists "photos_admin_delete" on storage.objects;
+-- Lecture nécessaire : Supabase relit le fichier juste après l'envoi
+create policy "photos_admin_select" on storage.objects for select to authenticated
+  using (bucket_id = 'photos' and public.is_admin());
 create policy "photos_admin_insert" on storage.objects for insert to authenticated
   with check (bucket_id = 'photos' and public.is_admin());
 create policy "photos_admin_update" on storage.objects for update to authenticated
