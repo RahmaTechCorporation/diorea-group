@@ -72,7 +72,32 @@
   }
 
   /* ---------- Catalogue ---------- */
+  function renderFeatured() {
+    const box = $("featured");
+    if (!box) return;
+    const list = visible();
+    const pick = [];
+    ["impression", "personnalisation", "accessoires", "branding"].forEach((c) => {
+      const p = list.find((x) => x.category === c && !pick.includes(x));
+      if (p) pick.push(p);
+    });
+    list.forEach((p) => { if (pick.length < 4 && !pick.includes(p)) pick.push(p); });
+    box.replaceChildren();
+    pick.slice(0, 4).forEach((p) => {
+      const b = el("button", "feat");
+      const img = el("img"); img.loading = "lazy"; img.src = p.image || ""; img.alt = p.alt || p.name;
+      const cap = el("span", "feat-cap");
+      cap.append(el("span", "eyebrow", S.CATEGORIES[p.category] || p.category), el("span", "feat-name", p.name));
+      b.append(el("span", "feat-img"), cap);
+      b.firstChild.append(img);
+      b.onclick = () => openProduct(p.id);
+      box.append(b);
+    });
+    $("featured").closest(".featured-wrap").hidden = pick.length === 0;
+  }
+
   function renderProducts() {
+    renderFeatured();
     const grid = $("products");
     grid.replaceChildren();
     visible().forEach((p) => {
@@ -123,7 +148,7 @@
   function updateResults() {
     const term = $("catalog-search").value.trim().toLocaleLowerCase("fr");
     let count = 0;
-    document.querySelectorAll(".product-card").forEach((card) => {
+    $("products").querySelectorAll(".product-card").forEach((card) => {
       const p = byId(card.dataset.product);
       const ok = p && (activeFilter === "all" || p.category === activeFilter) &&
         `${p.name} ${p.description} ${p.tagline} ${S.CATEGORIES[p.category]}`.toLocaleLowerCase("fr").includes(term);
