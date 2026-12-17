@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <title>Tableau de bord — DIOREA GROUP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
   <link rel="stylesheet" href="assets/style.css">
@@ -15,19 +15,19 @@
   <!-- Écran de connexion -->
   <section id="login" class="min-h-screen grid place-items-center px-5">
     <form id="login-form" class="card w-full max-w-sm text-center">
-      <div class="brand mb-6">DIOREA <small>GROUP</small></div>
+      <div class="brand mb-6">DIOREA <span class="gold">GROUP</span></div>
       <h1 class="serif text-2xl mb-2">Espace gestion</h1>
       <input id="login-email" class="field text-center mb-3" type="email" autocomplete="username" placeholder="E-mail" hidden>
       <input id="login-pin" class="field text-center mb-4" type="password" autocomplete="current-password" placeholder="Code" required>
       <button class="primary w-full" type="submit">Entrer</button>
-      <p id="login-error" class="text-sm mt-4 text-red-300" role="alert"></p>
+      <p id="login-error" class="text-sm mt-4 err" role="alert"></p>
       <p id="login-hint" class="muted text-xs mt-6"></p>
     </form>
   </section>
 
   <div id="app" class="dash" hidden>
     <aside class="side">
-      <a href="index.html" class="brand mb-6 px-3 block">DIOREA <small style="text-align:left">GROUP</small></a>
+      <a href="index.html" class="brand mb-6 px-3 block">DIOREA <span class="gold">GROUP</span></a>
       <button class="tab active" data-tab="overview"><i data-lucide="layout-dashboard" width="18"></i> Vue d’ensemble</button>
       <button class="tab" data-tab="requests"><i data-lucide="inbox" width="18"></i> Demandes <span id="badge-new" class="badge" hidden></span></button>
       <button class="tab" data-tab="products"><i data-lucide="package" width="18"></i> Produits</button>

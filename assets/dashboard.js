@@ -100,7 +100,7 @@
       if (x.n) col.append(el("span", "text-[10px] muted mb-1", x.n));
       const bar = el("div", "w-full rounded-t-md");
       bar.style.height = Math.max(3, (x.n / max) * 85) + "%";
-      bar.style.background = x.n ? "linear-gradient(180deg,#e9dfd2,#68483a)" : "#ffffff12";
+      bar.style.background = x.n ? "linear-gradient(180deg,#d8bd8c,#c4a26a)" : "#f3ece2";
       col.append(bar); chart.append(col);
     });
     $("chart-days-labels").replaceChildren(
@@ -131,7 +131,7 @@
     const recent = $("recent"); recent.replaceChildren();
     if (!reqs.length) recent.append(el("p", "muted text-sm py-4", "Aucune demande pour l’instant. Elles apparaîtront ici dès qu’un client remplira le formulaire du site."));
     reqs.slice(0, 5).forEach((r) => {
-      const row = el("button", "w-full flex justify-between items-center gap-3 py-3 border-b line text-left hover:bg-white/5 px-2 rounded");
+      const row = el("button", "w-full flex justify-between items-center gap-3 py-3 border-b line text-left hover:bg-black/5 px-2 rounded");
       const left = el("div");
       left.append(el("p", "font-semibold text-sm", r.name), el("p", "muted text-xs", (r.product || "").slice(0, 70)));
       const right = el("div", "flex gap-2 items-center shrink-0");
@@ -216,7 +216,7 @@
       notes.onchange = () => updateRequest(r.id, { notes: notes.value }, "Note enregistrée");
       notesWrap.append(notes); d.append(notesWrap);
 
-      const del = el("button", "text-sm text-red-300 underline mt-8", "Supprimer cette demande");
+      const del = el("button", "text-sm err underline mt-8", "Supprimer cette demande");
       del.onclick = async () => { if (confirm("Supprimer définitivement cette demande ?") && await act(() => S.deleteRequest(r.id), "Demande supprimée")) closeDrawer(); };
       d.append(del);
     });
@@ -236,11 +236,11 @@
     D.products.forEach((p) => {
       const tr = el("tr");
       const imgTd = el("td"); const img = el("img", "thumb-sm"); img.src = p.image || ""; img.alt = ""; imgTd.append(img);
-      const vis = el("td"); const chk = el("input"); chk.type = "checkbox"; chk.checked = p.visible !== false; chk.className = "w-4 h-4 accent-[#b5a493]";
+      const vis = el("td"); const chk = el("input"); chk.type = "checkbox"; chk.checked = p.visible !== false; chk.className = "w-4 h-4 accent-[#c4a26a]";
       chk.setAttribute("aria-label", "Visible sur le site : " + p.name);
       chk.onchange = () => act(() => S.saveProduct({ ...p, visible: chk.checked }), chk.checked ? "Produit affiché" : "Produit masqué");
       vis.append(chk);
-      const act = el("td"); const edit = el("button", "underline text-[#e9dfd2]", "Modifier"); edit.onclick = () => openProductEditor(p.id); act.append(edit);
+      const act = el("td"); const edit = el("button", "underline text-[#9c7b45]", "Modifier"); edit.onclick = () => openProductEditor(p.id); act.append(edit);
       tr.append(imgTd, el("td", "font-semibold", p.name), el("td", null, S.CATEGORIES[p.category]),
         el("td", null, p.mode === "direct" ? "Achat direct" : "Sur devis"), el("td", null, p.mode === "direct" ? S.money(p.price) : "—"), vis, act);
       body.append(tr);
@@ -275,7 +275,7 @@
       // Image : depuis l'ordinateur / le téléphone, ou par lien
       const imgWrap = el("div"); imgWrap.append(el("span", "label", "Photo du produit"));
       const image = el("input"); image.type = "hidden"; image.name = "image"; image.value = p.image || "";
-      const preview = el("img", "w-full rounded-xl aspect-[4/3] object-cover bg-[#332822]"); preview.alt = "Aperçu de la photo"; preview.src = p.image || "";
+      const preview = el("img", "w-full rounded-xl aspect-[4/3] object-cover bg-[#f3ece2]"); preview.alt = "Aperçu de la photo"; preview.src = p.image || "";
       const pick = el("label", "secondary w-full mt-3 cursor-pointer");
       pick.innerHTML = '<i data-lucide="image-plus" width="16"></i> Choisir une photo sur mon appareil';
       const file = el("input"); file.type = "file"; file.accept = "image/*"; file.hidden = true; pick.append(file);
@@ -344,7 +344,7 @@
       const syncPrice = () => { price.disabled = mode.value !== "direct"; };
       mode.onchange = syncPrice; syncPrice();
 
-      const msg = el("p", "text-sm text-red-300");
+      const msg = el("p", "text-sm err");
       const save = el("button", "primary", "Enregistrer"); save.type = "submit";
       form.append(msg, save);
       form.onsubmit = async (e) => {
@@ -368,7 +368,7 @@
       d.append(form);
 
       if (existing) {
-        const del = el("button", "text-sm text-red-300 underline mt-8", "Supprimer ce produit");
+        const del = el("button", "text-sm err underline mt-8", "Supprimer ce produit");
         del.onclick = async () => { if (confirm("Supprimer « " + p.name + " » ?") && await act(() => S.deleteProduct(p.id), "Produit supprimé")) closeDrawer(); };
         d.append(del);
       }

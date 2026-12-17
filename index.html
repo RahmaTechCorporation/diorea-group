@@ -6,7 +6,7 @@
   <title>DIOREA GROUP — L’art de personnaliser vos idées</title>
   <meta name="description" content="Impression, personnalisation, accessoires et créations sur mesure pour vos projets, vos événements et votre marque.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
   <link rel="stylesheet" href="assets/style.css">
@@ -14,7 +14,7 @@
 <body>
   <header class="topbar">
     <div class="shell flex items-center justify-between gap-4 py-4">
-      <button type="button" data-go="home" aria-label="Accueil DIOREA GROUP" class="brand text-left">DIOREA <small>GROUP</small></button>
+      <button type="button" data-go="home" aria-label="Accueil DIOREA GROUP" class="brand text-left">DIOREA <span class="gold">GROUP</span></button>
       <nav class="desktop-nav flex items-center gap-7" aria-label="Navigation principale">
         <button data-go="home" class="navlink">Accueil</button>
         <button data-go="catalog" class="navlink">Catalogue</button>
@@ -43,9 +43,9 @@
     <section id="home-view" class="view fade">
       <div class="shell hero">
         <div class="hero-text">
-          <p class="eyebrow">DIOREA GROUP / STUDIO DE CRÉATION</p>
-          <h1>L’art de personnaliser vos idées.</h1>
-          <p class="hero-copy">Impression, personnalisation et créations sur mesure pour vos projets, vos événements et votre marque.</p>
+          <h1>DIOREA <span class="gold">GROUP</span></h1>
+          <p class="tagline">L’art de personnaliser vos idées</p>
+          <p class="hero-copy">Studio de création, impression et personnalisation sur mesure pour vos projets, vos événements et votre marque.</p>
           <div class="hero-buttons flex flex-wrap gap-3 mt-9">
             <button data-go="catalog" class="primary">Découvrir nos créations</button>
             <button data-category="branding" class="secondary">Explorer nos services</button>
@@ -112,7 +112,7 @@
 
     <!-- FICHE PRODUIT -->
     <section id="detail-view" class="view shell section-pad" hidden>
-      <button data-go="catalog" class="muted text-sm mb-8 hover:text-white">← Retour au catalogue</button>
+      <button data-go="catalog" class="muted text-sm mb-8 hover:text-[#9c7b45]">← Retour au catalogue</button>
       <div class="detail-layout">
         <div>
           <div class="gallery-wrap">
@@ -121,7 +121,7 @@
             <button id="gal-next" class="gal-btn right-3" type="button" aria-label="Photo suivante"><i data-lucide="chevron-right" width="20"></i></button>
           </div>
           <div id="detail-colors-wrap" class="mt-5" hidden>
-            <p class="text-sm text-[#e9dfd2] mb-2">Couleur : <strong id="detail-color-name"></strong></p>
+            <p class="text-sm text-[#2b2622] mb-2">Couleur : <strong id="detail-color-name"></strong></p>
             <div id="detail-colors" class="flex flex-wrap gap-1" role="radiogroup" aria-label="Choisir une couleur"></div>
           </div>
           <p class="muted text-xs mt-4">Photographie illustrative. Visuels et disponibilités à confirmer.</p>
@@ -185,7 +185,7 @@
   <footer>
     <div class="shell grid sm:grid-cols-3 gap-10">
       <div>
-        <div class="brand mb-4">DIOREA <small style="text-align:left;margin-left:2rem">GROUP</small></div>
+        <div class="brand mb-4">DIOREA <span class="gold">GROUP</span></div>
         <p class="muted text-sm max-w-xs leading-relaxed">Impression, personnalisation, accessoires et créations de communication visuelle.</p>
       </div>
       <div>
