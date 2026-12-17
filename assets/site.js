@@ -23,6 +23,7 @@
 
   function show(view) {
     document.querySelectorAll(".view").forEach((v) => (v.hidden = v.id !== view + "-view"));
+    document.querySelectorAll("[data-nav]").forEach((b) => b.classList.toggle("on", b.dataset.nav === view));
     $("mobile-menu").hidden = true;
     $("menu-toggle").setAttribute("aria-expanded", "false");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -61,6 +62,21 @@
     contact.onclick = () => openQuote();
     strip.append(contact);
 
+    const tk = (s.tiktok || "").replace(/^@/, "");
+    const tkBox = document.querySelector(".dk-tk");
+    if (tkBox) {
+      tkBox.hidden = !tk;
+      if (tk) {
+        $("tk-name").textContent = "@" + tk;
+        $("tk-handle").href = $("tk-videos").href = "https://www.tiktok.com/@" + tk;
+      }
+    }
+    const wa = $("wa-float");
+    if (wa) {
+      wa.hidden = !s.whatsapp;
+      if (s.whatsapp) wa.href = "https://wa.me/" + s.whatsapp.replace(/\D/g, "") + "?text=" + encodeURIComponent("Bonjour DIOREA GROUP, je souhaite passer une commande.");
+    }
+
     const foot = $("footer-links");
     foot.querySelectorAll("a").forEach((a) => a.remove());
     links.forEach((l) => {
@@ -72,13 +88,33 @@
   }
 
   /* ---------- Catalogue ---------- */
-  function renderMonogram() {
-    const m = document.querySelector(".lx-hero .mono");
-    if (m && !m.childElementCount) m.innerHTML = "<span>DG</span>".repeat(168);
+  /* Accueil : 4 créations, en priorité celles qui ont une vraie photo (envoyée depuis le tableau de bord) */
+  const isRealPhoto = (src) => !!src && (src.includes("/storage/v1/object/public/") || src.startsWith("data:"));
+  function renderFeatured() {
+    const box = $("featured");
+    if (!box) return;
+    const list = visible().filter((p) => p.image);
+    const real = list.filter((p) => isRealPhoto(p.image))
+      .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
+    const pick = real.concat(list.filter((p) => !real.includes(p))).slice(0, 4);
+    box.replaceChildren();
+    pick.forEach((p) => {
+      const b = el("button", "dk-card");
+      b.type = "button";
+      const im = el("span", "dk-card-im");
+      const img = el("img"); img.loading = "lazy"; img.src = p.image; img.alt = p.alt || p.name;
+      const badge = el("span", "dk-badge" + (p.mode === "direct" ? "" : " q"), p.mode === "direct" ? "Achat direct" : "Sur devis");
+      im.append(img, badge);
+      const bd = el("span", "dk-card-bd");
+      bd.append(el("b", null, p.name.trim()), el("small", null, p.mode === "direct" ? S.money(p.price) : "Sur devis"), colorDots(p), el("span", "dk-see", "Voir le produit →"));
+      b.append(im, bd);
+      b.onclick = () => openProduct(p.id);
+      box.append(b);
+    });
   }
-  renderMonogram();
 
   function renderProducts() {
+    renderFeatured();
     const grid = $("products");
     grid.replaceChildren();
     visible().forEach((p) => {
@@ -288,6 +324,19 @@
     document.querySelectorAll("[data-category]").forEach((b) => b.addEventListener("click", () => filterCatalog(b.dataset.category)));
     document.querySelectorAll("[data-filter]").forEach((b) => b.addEventListener("click", () => setFilter(b.dataset.filter)));
     $("catalog-search").addEventListener("input", updateResults);
+    const searchCatalog = (term) => {
+      filterCatalog();
+      $("catalog-search").value = term || "";
+      updateResults();
+      setTimeout(() => $("catalog-search").focus(), 350);
+    };
+    document.querySelectorAll("[data-search]").forEach((b) => b.addEventListener("click", () => searchCatalog("")));
+    const hs = $("home-search");
+    if (hs) hs.addEventListener("submit", (e) => { e.preventDefault(); searchCatalog($("home-search-input").value.trim()); });
+    document.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => {
+      show("home");
+      setTimeout(() => { const t = $(b.dataset.goto); if (t) t.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
+    }));
     $("menu-toggle").addEventListener("click", () => {
       const m = $("mobile-menu"); m.hidden = !m.hidden;
       $("menu-toggle").setAttribute("aria-expanded", String(!m.hidden));

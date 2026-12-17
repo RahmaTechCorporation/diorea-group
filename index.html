@@ -6,102 +6,114 @@
   <title>DIOREA GROUP — L’art de personnaliser vos idées</title>
   <meta name="description" content="Impression, personnalisation, accessoires et créations sur mesure pour vos projets, vos événements et votre marque.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="assets/style.css?v=202612172130">
+  <link rel="stylesheet" href="assets/style.css?v=202612172245">
 </head>
 <body>
-  <header class="topbar">
-    <div class="shell flex items-center justify-between gap-4 py-4">
-      <button type="button" data-go="home" aria-label="Accueil DIOREA GROUP" class="brand text-left">DIOREA <span class="gold">GROUP</span></button>
-      <nav class="desktop-nav flex items-center gap-7" aria-label="Navigation principale">
-        <button data-go="home" class="navlink">Accueil</button>
-        <button data-go="catalog" class="navlink">Catalogue</button>
-        <button data-category="impression" class="navlink">Impression</button>
-        <button data-category="personnalisation" class="navlink">Personnalisation</button>
-        <button data-category="accessoires" class="navlink">Accessoires</button>
-        <button data-category="branding" class="navlink">Branding</button>
+  <header class="topbar dk-top">
+    <div class="dk-bar">
+      <button type="button" data-go="home" aria-label="Accueil DIOREA GROUP" class="brand dk-brand">DIOREA GROUP</button>
+      <nav class="desktop-nav dk-nav" aria-label="Navigation principale">
+        <button data-go="home" data-nav="home" class="dk-link on"><i data-lucide="home" width="16"></i>Accueil</button>
+        <button data-go="catalog" data-nav="catalog" class="dk-link">Catalogue</button>
+        <div class="dk-drop">
+          <button type="button" class="dk-link" aria-haspopup="true">Nos services<i data-lucide="chevron-down" width="14"></i></button>
+          <div class="dk-menu">
+            <button data-category="impression">Impression</button>
+            <button data-category="personnalisation">Personnalisation</button>
+            <button data-category="accessoires">Accessoires</button>
+            <button data-category="branding">Branding &amp; événementiel</button>
+          </div>
+        </div>
+        <button data-goto="about" class="dk-link">À propos</button>
+        <button data-go="quote" data-nav="quote" class="dk-link">Contact</button>
       </nav>
-      <div class="flex items-center gap-2">
-        <button type="button" data-go="cart" class="iconbtn" aria-label="Voir le panier"><i data-lucide="shopping-bag" width="18" height="18"></i><span id="cart-count" class="count" hidden>0</span></button>
-        <button id="menu-toggle" type="button" class="iconbtn mobile-toggle" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-menu"><i data-lucide="menu" width="19" height="19"></i></button>
+      <div class="dk-right">
+        <button type="button" data-search class="dk-icon" aria-label="Rechercher un produit"><i data-lucide="search" width="21"></i></button>
+        <button type="button" data-go="cart" class="dk-icon" aria-label="Voir le panier"><i data-lucide="shopping-cart" width="21"></i><span id="cart-count" class="count" hidden>0</span></button>
+        <a href="dashboard.html" class="dk-team"><i data-lucide="lock" width="14"></i>Espace équipe</a>
+        <button id="menu-toggle" type="button" class="dk-icon mobile-toggle" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-menu"><i data-lucide="menu" width="22"></i></button>
       </div>
     </div>
-    <nav id="mobile-menu" class="shell pb-5 grid gap-3" aria-label="Navigation mobile" hidden>
-      <button data-go="home" class="navlink text-left py-2">Accueil</button>
-      <button data-go="catalog" class="navlink text-left py-2">Catalogue</button>
-      <button data-category="impression" class="navlink text-left py-2">Impression</button>
-      <button data-category="personnalisation" class="navlink text-left py-2">Personnalisation</button>
-      <button data-category="accessoires" class="navlink text-left py-2">Accessoires</button>
-      <button data-category="branding" class="navlink text-left py-2">Branding &amp; événementiel</button>
+    <nav id="mobile-menu" class="dk-mobile" aria-label="Navigation mobile" hidden>
+      <button data-go="home">Accueil</button>
+      <button data-go="catalog">Catalogue</button>
+      <button data-category="impression">Impression</button>
+      <button data-category="personnalisation">Personnalisation</button>
+      <button data-category="accessoires">Accessoires</button>
+      <button data-category="branding">Branding &amp; événementiel</button>
+      <button data-go="quote">Contact / devis</button>
+      <a href="dashboard.html">Espace équipe</a>
     </nav>
   </header>
 
   <main id="main">
     <!-- ACCUEIL -->
-    <section id="home-view" class="view fade lx">
-      <!-- Grande image d'accueil : remplacez images/hero.jpg pour changer la photo -->
-      <div class="lx-hero">
-        <div class="mono" aria-hidden="true"></div>
-        <div class="frame" aria-hidden="true"></div>
-        <div class="lx-hero-text">
-          <p class="lx-kicker">Maison de création</p>
-          <h1 class="lx-logo">DIOREA<span>GROUP</span></h1>
-          <p class="lx-tag">L’art de personnaliser vos idées</p>
-          <div class="lx-ctas">
-            <button data-go="catalog" class="lx-btn">Découvrir la collection</button>
-            <button data-go="quote" class="lx-btn">Demander un devis</button>
-          </div>
-        </div>
-        <span class="lx-scroll" aria-hidden="true"></span>
-      </div>
-
-      <div class="lx-intro shell">
-        <p class="lx-eyebrow">La Maison</p>
-        <h2>Vos idées prennent forme.<br>Votre identité prend vie.</h2>
-        <span class="lx-rule" aria-hidden="true"></span>
-        <p class="lx-lead">Impression, personnalisation, accessoires et branding : chaque pièce DIOREA est pensée, dessinée et finie avec le soin d’un objet d’exception.</p>
-      </div>
-
-      <div class="shell lx-universes-wrap">
-        <div class="lx-head"><p class="lx-eyebrow">Les univers</p><h2>Quatre univers, une signature</h2></div>
-        <div class="lx-universes">
-          <button data-category="impression" class="lx-u"><span class="lx-u-num">I</span><span class="lx-u-name">Impression</span><span class="lx-u-link">Découvrir</span></button>
-          <button data-category="personnalisation" class="lx-u"><span class="lx-u-num">II</span><span class="lx-u-name">Personnalisation</span><span class="lx-u-link">Découvrir</span></button>
-          <button data-category="accessoires" class="lx-u"><span class="lx-u-num">III</span><span class="lx-u-name">Accessoires</span><span class="lx-u-link">Découvrir</span></button>
-          <button data-category="branding" class="lx-u"><span class="lx-u-num">IV</span><span class="lx-u-name">Branding &amp; événementiel</span><span class="lx-u-link">Découvrir</span></button>
-        </div>
-      </div>
-
-      <div class="lx-split">
-        <div class="lx-split-img" aria-hidden="true"><div class="bigmono">DG<small>DIOREA GROUP</small></div></div>
-        <div class="lx-split-text">
-          <p class="lx-eyebrow">Le sur-mesure</p>
-          <h2>Une pièce unique,<br>à votre image</h2>
-          <p>Logo, initiales, couleurs, finitions dorées : nous imaginons avec vous l’objet qui raconte votre histoire, pour vous, votre marque ou vos invités.</p>
-          <button data-go="quote" class="lx-btn lx-btn-dark">Créer ma pièce</button>
-        </div>
-      </div>
-
-      <div class="lx-dark">
-        <div class="shell">
-          <div class="lx-head lx-head-light"><p class="lx-eyebrow">Le savoir-faire</p><h2>De l’idée à l’objet</h2></div>
-          <div class="lx-steps">
-            <div class="lx-step"><span>I</span><h3>Vous imaginez</h3><p>Vous nous confiez une idée, un logo, un événement, même à l’état d’esquisse.</p></div>
-            <div class="lx-step"><span>II</span><h3>Nous créons</h3><p>Nous dessinons le visuel, choisissons les supports et soignons chaque finition.</p></div>
-            <div class="lx-step"><span>III</span><h3>Vous rayonnez</h3><p>Vos créations sont prêtes à offrir, à porter ou à présenter.</p></div>
+    <section id="home-view" class="view fade dk">
+      <!-- Image d'accueil : images/accueil-diorea.jpg -->
+      <div class="dk-hero">
+        <img class="dk-hero-m" src="images/accueil-diorea.jpg" alt="">
+        <div class="dk-hero-in">
+          <h1 class="sr-only">DIOREA GROUP</h1>
+          <p class="dk-grp" aria-hidden="true">GROUP</p>
+          <p class="dk-script">L’art de personnaliser vos idées</p>
+          <p class="dk-copy">Impression, personnalisation, accessoires et branding…<br>Découvrez un univers unique, pensé pour vous.</p>
+          <div class="dk-btns">
+            <button data-go="catalog" class="dk-b1"><i data-lucide="shopping-bag" width="18"></i>Explorer le catalogue<i data-lucide="arrow-right" width="16"></i></button>
+            <button data-go="quote" class="dk-b2"><i data-lucide="calculator" width="17"></i>Demander un devis</button>
           </div>
         </div>
       </div>
 
-      <div class="lx-contact shell">
-        <p class="lx-eyebrow">Parlons de votre projet</p>
-        <h2>Un projet d’exception ?<br>Créons-le ensemble.</h2>
-        <button data-go="quote" class="lx-btn lx-btn-dark">Décrire mon projet</button>
-        <div class="lx-follow">
-          <p class="lx-eyebrow">Suivre la Maison</p>
-          <div id="social-strip" class="social-strip lx-social" aria-label="Réseaux et contact"></div>
+      <div class="shell dk-cards">
+        <div class="category-grid">
+          <button data-category="impression" class="category-card"><span class="cat-icon"><i data-lucide="files" width="23"></i></span><span class="flex-1"><span class="cat-number">01 / L’ATELIER</span><span class="cat-title block">IMPRESSION</span><span class="cat-desc block">Des supports imprimés pour donner vie à vos idées.</span></span><i data-lucide="arrow-up-right" class="cat-arrow" width="19"></i></button>
+          <button data-category="personnalisation" class="category-card"><span class="cat-icon"><i data-lucide="pen-tool" width="23"></i></span><span class="flex-1"><span class="cat-number">02 / SUR MESURE</span><span class="cat-title block">PERSONNALISATION</span><span class="cat-desc block">Des créations uniques, pensées selon vos envies.</span></span><i data-lucide="arrow-up-right" class="cat-arrow" width="19"></i></button>
+          <button data-category="accessoires" class="category-card"><span class="cat-icon"><i data-lucide="watch" width="23"></i></span><span class="flex-1"><span class="cat-number">03 / LA SÉLECTION</span><span class="cat-title block">ACCESSOIRES</span><span class="cat-desc block">Des pièces et des objets qui affirment votre style.</span></span><i data-lucide="arrow-up-right" class="cat-arrow" width="19"></i></button>
+          <button data-category="branding" class="category-card"><span class="cat-icon"><i data-lucide="badge" width="23"></i></span><span class="flex-1"><span class="cat-number">04 / VOTRE IMAGE</span><span class="cat-title block">BRANDING &amp; ÉVÉNEMENTIEL</span><span class="cat-desc block">Des solutions personnalisées pour votre marque et vos événements.</span></span><i data-lucide="arrow-up-right" class="cat-arrow" width="19"></i></button>
+        </div>
+      </div>
+
+      <div id="about" class="shell dk-row">
+        <div class="dk-sm-img" role="img" aria-label="Sac DIOREA aux lettres dorées"></div>
+        <div>
+          <p class="dk-eb">LE SUR-MESURE</p>
+          <h2>Chaque détail compte</h2>
+          <p>Logo, initiales, couleurs, finitions dorées…<br>Chaque pièce est pensée à l’image du client.</p>
+        </div>
+        <span class="dk-vl" aria-hidden="true"></span>
+        <div>
+          <p class="dk-eb">NOTRE SAVOIR-FAIRE EN 3 ÉTAPES</p>
+          <div class="dk-steps">
+            <div><span class="n">1</span><i data-lucide="lightbulb" width="30" stroke-width="1.4"></i><b>Vous imaginez</b></div>
+            <div><span class="n">2</span><i data-lucide="pencil" width="30" stroke-width="1.4"></i><b>Nous créons</b></div>
+            <div><span class="n">3</span><i data-lucide="gem" width="30" stroke-width="1.4"></i><b>Vous rayonnez</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dk-cat">
+        <div class="dk-cat-in">
+          <div>
+            <p class="dk-eb gold2">NOTRE CATALOGUE</p>
+            <h2>Découvrez nos créations</h2>
+            <p class="dk-cat-p">Filtrez par univers ou recherchez un produit pour trouver la pièce parfaite.</p>
+            <form id="home-search" class="dk-search" role="search">
+              <i data-lucide="search" width="15"></i>
+              <input id="home-search-input" type="search" placeholder="Rechercher un produit…" aria-label="Rechercher un produit">
+              <button type="submit" aria-label="Rechercher"><i data-lucide="search" width="16"></i></button>
+            </form>
+          </div>
+          <div id="featured" class="dk-cards4"></div>
+          <div class="dk-tk">
+            <h3>Suivez notre univers</h3>
+            <small>sur TikTok</small>
+            <a id="tk-handle" class="dk-tk-h" target="_blank" rel="noopener"><span class="tk-logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M16 3c.4 2.3 1.9 3.8 4 4v3c-1.5 0-2.9-.4-4-1.1V15a6 6 0 1 1-6-6v3.1A3 3 0 1 0 13 15V3h3z"/></svg></span><span id="tk-name">@dior_designer</span></a>
+            <a id="tk-videos" class="dk-tk-v" target="_blank" rel="noopener"><i data-lucide="play" width="12"></i>Voir nos vidéos<i data-lucide="arrow-right" width="12"></i></a>
+            <div id="social-strip" class="dk-social" aria-label="Réseaux et contact"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -199,6 +211,8 @@
     </section>
   </main>
 
+  <a id="wa-float" class="dk-wa" target="_blank" rel="noopener" hidden><i data-lucide="message-circle" width="26"></i><span><b>Commander sur WhatsApp</b><small>Échangez avec notre équipe</small></span></a>
+
   <footer>
     <div class="shell grid sm:grid-cols-3 gap-10">
       <div>
@@ -228,8 +242,8 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-  <script src="assets/config.js?v=202612172130"></script>
-  <script src="assets/store.js?v=202612172130"></script>
-  <script src="assets/site.js?v=202612172130"></script>
+  <script src="assets/config.js?v=202612172245"></script>
+  <script src="assets/store.js?v=202612172245"></script>
+  <script src="assets/site.js?v=202612172245"></script>
 </body>
 </html>
