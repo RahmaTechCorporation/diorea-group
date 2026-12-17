@@ -72,32 +72,16 @@
   }
 
   /* ---------- Catalogue ---------- */
-  function renderFeatured() {
-    const box = $("featured");
-    if (!box) return;
+  function renderUniverses() {
     const list = visible();
-    const pick = [];
-    ["impression", "personnalisation", "accessoires", "branding"].forEach((c) => {
-      const p = list.find((x) => x.category === c && !pick.includes(x));
-      if (p) pick.push(p);
+    document.querySelectorAll("[data-cat-img]").forEach((img) => {
+      const p = list.find((x) => x.category === img.dataset.catImg && x.image);
+      if (p) { img.src = p.image; img.alt = p.alt || p.name; img.parentElement.classList.add("has-img"); }
     });
-    list.forEach((p) => { if (pick.length < 4 && !pick.includes(p)) pick.push(p); });
-    box.replaceChildren();
-    pick.slice(0, 4).forEach((p) => {
-      const b = el("button", "feat");
-      const img = el("img"); img.loading = "lazy"; img.src = p.image || ""; img.alt = p.alt || p.name;
-      const cap = el("span", "feat-cap");
-      cap.append(el("span", "eyebrow", S.CATEGORIES[p.category] || p.category), el("span", "feat-name", p.name));
-      b.append(el("span", "feat-img"), cap);
-      b.firstChild.append(img);
-      b.onclick = () => openProduct(p.id);
-      box.append(b);
-    });
-    $("featured").closest(".featured-wrap").hidden = pick.length === 0;
   }
 
   function renderProducts() {
-    renderFeatured();
+    renderUniverses();
     const grid = $("products");
     grid.replaceChildren();
     visible().forEach((p) => {

@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="assets/style.css?v=202612171950">
+  <link rel="stylesheet" href="assets/style.css?v=202612172010">
 </head>
 <body>
   <header class="topbar">
@@ -40,67 +40,67 @@
 
   <main id="main">
     <!-- ACCUEIL -->
-    <section id="home-view" class="view fade">
+    <section id="home-view" class="view fade lx">
       <!-- Grande image d'accueil : remplacez images/hero.jpg pour changer la photo -->
-      <div class="hero-banner">
-        <div class="hero-bg" role="img" aria-label="Créations DIOREA GROUP : tote bag, carnet, gourde, enveloppe et coffret aux couleurs de la marque"></div>
-        <div class="shell hero-inner">
-          <div class="hero-text">
-            <h1>DIOREA <span class="gold">GROUP</span></h1>
-            <p class="tagline">L’art de personnaliser vos idées</p>
-            <p class="hero-copy">Studio de création, impression<br class="hidden sm:inline"> et personnalisation sur mesure.</p>
-            <div class="hero-buttons flex flex-wrap gap-3 mt-8">
-              <button data-go="catalog" class="primary">Découvrir nos créations</button>
-              <button data-go="quote" class="secondary">Demander un devis</button>
-            </div>
+      <div class="lx-hero">
+        <div class="lx-hero-img" role="img" aria-label="Créations DIOREA GROUP : tote bag, carnet, gourde, enveloppe et coffret aux couleurs de la marque"></div>
+        <div class="lx-hero-text">
+          <p class="lx-kicker">Maison de création</p>
+          <h1 class="lx-logo">DIOREA<span>GROUP</span></h1>
+          <p class="lx-tag">L’art de personnaliser vos idées</p>
+          <div class="lx-ctas">
+            <button data-go="catalog" class="lx-btn">Découvrir la collection</button>
+            <button data-go="quote" class="lx-btn">Demander un devis</button>
           </div>
         </div>
+        <span class="lx-scroll" aria-hidden="true"></span>
       </div>
-      <div class="shell universes-wrap">
-        <div class="category-grid">
-          <button data-category="impression" class="category-card"><span class="cat-icon"><i data-lucide="files" width="23"></i></span><span class="flex-1"><span class="cat-number">01 / L’ATELIER</span><span class="cat-title block">IMPRESSION</span><span class="cat-desc block">Des supports imprimés pour donner vie à vos idées.</span></span><i data-lucide="arrow-up-right" class="cat-arrow" width="19"></i></button>
-          <button data-category="personnalisation" class="category-card"><span class="cat-icon"><i data-lucide="pen-tool" width="23"></i></span><span class="flex-1"><span class="cat-number">02 / SUR MESURE</span><span class="cat-title block">PERSONNALISATION</span><span class="cat-desc block">Des créations uniques, pensées selon vos envies.</span></span><i data-lucide="arrow-up-right" class="cat-arrow" width="19"></i></button>
-          <button data-category="accessoires" class="category-card"><span class="cat-icon"><i data-lucide="watch" width="23"></i></span><span class="flex-1"><span class="cat-number">03 / LA SÉLECTION</span><span class="cat-title block">ACCESSOIRES</span><span class="cat-desc block">Des pièces et des objets qui affirment votre style.</span></span><i data-lucide="arrow-up-right" class="cat-arrow" width="19"></i></button>
-          <button data-category="branding" class="category-card"><span class="cat-icon"><i data-lucide="badge" width="23"></i></span><span class="flex-1"><span class="cat-number">04 / VOTRE IMAGE</span><span class="cat-title block">BRANDING &amp; ÉVÉNEMENTIEL</span><span class="cat-desc block">Des solutions personnalisées pour votre marque et vos événements.</span></span><i data-lucide="arrow-up-right" class="cat-arrow" width="19"></i></button>
+
+      <div class="lx-intro shell">
+        <p class="lx-eyebrow">La Maison</p>
+        <h2>Vos idées prennent forme.<br>Votre identité prend vie.</h2>
+        <span class="lx-rule" aria-hidden="true"></span>
+        <p class="lx-lead">Impression, personnalisation, accessoires et branding : chaque pièce DIOREA est pensée, dessinée et finie avec le soin d’un objet d’exception.</p>
+      </div>
+
+      <div class="shell lx-universes-wrap">
+        <div class="lx-head"><p class="lx-eyebrow">Les univers</p><h2>Quatre univers, une signature</h2></div>
+        <div class="lx-universes">
+          <button data-category="impression" class="lx-u"><span class="lx-u-img"><img data-cat-img="impression" alt="" loading="lazy"></span><span class="lx-u-num">I</span><span class="lx-u-name">Impression</span><span class="lx-u-link">Découvrir</span></button>
+          <button data-category="personnalisation" class="lx-u"><span class="lx-u-img"><img data-cat-img="personnalisation" alt="" loading="lazy"></span><span class="lx-u-num">II</span><span class="lx-u-name">Personnalisation</span><span class="lx-u-link">Découvrir</span></button>
+          <button data-category="accessoires" class="lx-u"><span class="lx-u-img"><img data-cat-img="accessoires" alt="" loading="lazy"></span><span class="lx-u-num">III</span><span class="lx-u-name">Accessoires</span><span class="lx-u-link">Découvrir</span></button>
+          <button data-category="branding" class="lx-u"><span class="lx-u-img"><img data-cat-img="branding" alt="" loading="lazy"></span><span class="lx-u-num">IV</span><span class="lx-u-name">Branding &amp; événementiel</span><span class="lx-u-link">Découvrir</span></button>
         </div>
       </div>
-      <div class="shell">
-        <div id="social-strip" class="social-strip" aria-label="Réseaux et contact"></div>
-      </div>
-      <div class="shell statement">
-        <p class="eyebrow mb-5">L’ATELIER DIOREA</p>
-        <h2>Vos idées prennent forme. Votre identité prend vie.</h2>
-        <span class="gold-rule" aria-hidden="true"></span>
-      </div>
-      <div class="shell featured-wrap">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow mb-3">LA SÉLECTION</p>
-            <h2 class="section-title">Quelques créations signées DIOREA</h2>
-          </div>
-          <button data-go="catalog" class="text-link">Voir tout le catalogue <i data-lucide="arrow-right" width="16"></i></button>
+
+      <div class="lx-split">
+        <div class="lx-split-img" role="img" aria-label="Coffret, carnet et gourde personnalisés DIOREA"></div>
+        <div class="lx-split-text">
+          <p class="lx-eyebrow">Le sur-mesure</p>
+          <h2>Une pièce unique,<br>à votre image</h2>
+          <p>Logo, initiales, couleurs, finitions dorées : nous imaginons avec vous l’objet qui raconte votre histoire, pour vous, votre marque ou vos invités.</p>
+          <button data-go="quote" class="lx-btn lx-btn-dark">Créer ma pièce</button>
         </div>
-        <div id="featured" class="featured"></div>
       </div>
-      <div class="process-band">
+
+      <div class="lx-dark">
         <div class="shell">
-          <p class="eyebrow mb-3 text-center">NOTRE SAVOIR-FAIRE</p>
-          <h2 class="section-title text-center mb-12">De l’idée à l’objet, en trois temps</h2>
-          <div class="process">
-            <div class="step"><span class="step-num">01</span><h3>Vous imaginez</h3><p>Vous nous confiez votre idée, votre logo ou votre événement, même à l’état d’esquisse.</p></div>
-            <div class="step"><span class="step-num">02</span><h3>Nous créons</h3><p>Nous proposons un visuel, choisissons les supports et soignons chaque finition.</p></div>
-            <div class="step"><span class="step-num">03</span><h3>Vous rayonnez</h3><p>Vos créations sont prêtes à offrir, à porter ou à présenter, à votre image.</p></div>
+          <div class="lx-head lx-head-light"><p class="lx-eyebrow">Le savoir-faire</p><h2>De l’idée à l’objet</h2></div>
+          <div class="lx-steps">
+            <div class="lx-step"><span>I</span><h3>Vous imaginez</h3><p>Vous nous confiez une idée, un logo, un événement, même à l’état d’esquisse.</p></div>
+            <div class="lx-step"><span>II</span><h3>Nous créons</h3><p>Nous dessinons le visuel, choisissons les supports et soignons chaque finition.</p></div>
+            <div class="lx-step"><span>III</span><h3>Vous rayonnez</h3><p>Vos créations sont prêtes à offrir, à porter ou à présenter.</p></div>
           </div>
         </div>
       </div>
-      <div class="shell pb-24 pt-20">
-        <div class="contact-panel">
-          <div>
-            <p class="eyebrow mb-3">PARLONS DE VOTRE PROJET</p>
-            <h2 class="text-2xl mb-3">Un projet particulier ? Créons-le ensemble.</h2>
-            <p class="muted">Décrivez votre besoin et obtenez une proposition adaptée à votre projet.</p>
-          </div>
-          <button data-go="quote" class="primary shrink-0">Décrire mon projet</button>
+
+      <div class="lx-contact shell">
+        <p class="lx-eyebrow">Parlons de votre projet</p>
+        <h2>Un projet d’exception ?<br>Créons-le ensemble.</h2>
+        <button data-go="quote" class="lx-btn lx-btn-dark">Décrire mon projet</button>
+        <div class="lx-follow">
+          <p class="lx-eyebrow">Suivre la Maison</p>
+          <div id="social-strip" class="social-strip lx-social" aria-label="Réseaux et contact"></div>
         </div>
       </div>
     </section>
@@ -228,8 +228,8 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-  <script src="assets/config.js?v=202612171950"></script>
-  <script src="assets/store.js?v=202612171950"></script>
-  <script src="assets/site.js?v=202612171950"></script>
+  <script src="assets/config.js?v=202612172010"></script>
+  <script src="assets/store.js?v=202612172010"></script>
+  <script src="assets/site.js?v=202612172010"></script>
 </body>
 </html>
