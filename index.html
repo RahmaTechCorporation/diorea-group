@@ -115,7 +115,15 @@
       <button data-go="catalog" class="muted text-sm mb-8 hover:text-white">← Retour au catalogue</button>
       <div class="detail-layout">
         <div>
-          <img id="detail-image" class="detail-main" alt="">
+          <div class="gallery-wrap">
+            <div id="detail-gallery" class="gallery" tabindex="0" aria-label="Photos du produit"></div>
+            <button id="gal-prev" class="gal-btn left-3" type="button" aria-label="Photo précédente"><i data-lucide="chevron-left" width="20"></i></button>
+            <button id="gal-next" class="gal-btn right-3" type="button" aria-label="Photo suivante"><i data-lucide="chevron-right" width="20"></i></button>
+          </div>
+          <div id="detail-colors-wrap" class="mt-5" hidden>
+            <p class="text-sm text-[#e9dfd2] mb-2">Couleur : <strong id="detail-color-name"></strong></p>
+            <div id="detail-colors" class="flex flex-wrap gap-1" role="radiogroup" aria-label="Choisir une couleur"></div>
+          </div>
           <p class="muted text-xs mt-4">Photographie illustrative. Visuels et disponibilités à confirmer.</p>
         </div>
         <div class="pt-3">

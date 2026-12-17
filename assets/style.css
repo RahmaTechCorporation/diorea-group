@@ -71,3 +71,19 @@ footer{border-top:1px solid #e9dfd225;background:#0d0b0a;padding:55px 0 35px}foo
 .thumb-sm{width:48px;height:40px;object-fit:cover;border-radius:6px;background:#332822}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--beige);color:var(--ink);padding:12px 20px;border-radius:99px;font-size:.85rem;font-weight:600;z-index:60}
 @media(max-width:900px){.dash{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:12px}.side .tab{white-space:nowrap;width:auto}.side .brand,.side .side-foot{display:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- Couleurs & galerie produit ---------- */
+.gallery-wrap{position:relative}
+.gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:16px;scrollbar-width:none;background:#332822}
+.gallery::-webkit-scrollbar{display:none}
+.gallery img{flex:0 0 100%;min-width:0;scroll-snap-align:start;aspect-ratio:4/4.2;object-fit:cover;display:block}
+.gal-btn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:#100e0dcc;color:var(--beige);display:grid;place-items:center;border:1px solid #e9dfd240}
+.gal-btn:hover{background:#3b2923}
+.swatch{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.swatch span{width:32px;height:32px;border-radius:50%;border:1px solid #ffffff40;display:block}
+.swatch[aria-checked=true] span{box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--beige)}
+.dots{display:flex;gap:6px;margin-top:10px}.dots span{width:14px;height:14px;border-radius:50%;border:1px solid #ffffff40}
+.variant-row{display:grid;grid-template-columns:44px minmax(0,1fr) 56px 36px;gap:8px;align-items:center}
+.variant-row input[type=color]{width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer}
+.variant-row .vthumb{width:56px;height:48px;border-radius:8px;object-fit:cover;background:#332822;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.gallery{scroll-behavior:auto}}

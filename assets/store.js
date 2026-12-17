@@ -106,8 +106,12 @@
   const sb = cfg.supabaseUrl && cfg.supabaseKey && window.supabase
     ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey) : null;
 
-  const check = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
-  const PRODUCT_COLS = ["id", "name", "category", "mode", "price", "tagline", "description", "options", "image", "alt", "visible", "position"];
+  const check = ({ data, error }) => {
+    if (!error) return data;
+    if (/variants/.test(error.message)) throw new Error("la base n’a pas encore la colonne des couleurs : exécutez supabase/add-colors.sql dans Supabase");
+    throw new Error(error.message);
+  };
+  const PRODUCT_COLS = ["id", "name", "category", "mode", "price", "tagline", "description", "options", "image", "alt", "visible", "position", "variants"];
   const pick = (o, cols) => Object.fromEntries(cols.filter((c) => c in o).map((c) => [c, o[c]]));
 
   const remote = sb && {

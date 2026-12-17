@@ -3,7 +3,12 @@
   const $ = (id) => document.getElementById(id);
   const cart = {};
   let products = [];
-  let activeProduct = null, activeFilter = "all", requestType = "devis";
+  let activeProduct = null, activeColor = "", activeFilter = "all", requestType = "devis";
+  const variantsOf = (p) => (Array.isArray(p.variants) ? p.variants.filter((v) => v && v.name) : []);
+  // Panier : une ligne par produit ET par couleur (clé « id|couleur »)
+  const keyOf = (id, color) => id + "|" + (color || "");
+  const splitKey = (k) => { const i = k.indexOf("|"); return { id: k.slice(0, i), color: k.slice(i + 1) }; };
+  const label = (name, color) => name + (color ? " — " + color : "");
 
   const byId = (id) => products.find((p) => p.id === id);
   const visible = () => products.filter((p) => p.visible !== false);
@@ -81,6 +86,7 @@
         el("span", "eyebrow", `${S.CATEGORIES[p.category] || p.category} · ${p.mode === "direct" ? S.money(p.price) : "SUR DEVIS"}`),
         el("h3", null, p.name),
         el("p", "muted text-sm", p.tagline || ""),
+        colorDots(p),
         el("span", "product-action inline-block", "Découvrir le produit ↗")
       );
       btn.append(img, body);
@@ -89,6 +95,15 @@
       grid.append(art);
     });
     updateResults();
+  }
+
+  function colorDots(p) {
+    const vs = variantsOf(p), d = el("div", "dots");
+    if (!vs.length) return d;
+    vs.slice(0, 8).forEach((v) => { const dot = el("span"); dot.style.background = v.hex || "#888"; dot.title = v.name; d.append(dot); });
+    if (vs.length > 8) d.append(el("small", "muted text-xs", "+" + (vs.length - 8)));
+    d.setAttribute("aria-label", vs.length + " couleurs : " + vs.map((v) => v.name).join(", "));
+    return d;
   }
 
   function setFilter(category) {
@@ -123,8 +138,7 @@
     const p = byId(id);
     if (!p) return;
     activeProduct = id;
-    $("detail-image").src = p.image || "";
-    $("detail-image").alt = p.alt || p.name;
+    renderGallery(p);
     $("detail-category").textContent = (S.CATEGORIES[p.category] || "") + " / " + (p.mode === "direct" ? "ACHAT DIRECT" : "SUR DEVIS");
     $("detail-title").textContent = p.name;
     $("detail-description").textContent = p.description;
@@ -136,30 +150,63 @@
     show("detail");
   }
 
+  function renderGallery(p) {
+    const vs = variantsOf(p), gal = $("detail-gallery");
+    const slides = vs.length ? vs.map((v) => ({ src: v.image || p.image, alt: p.name + " — " + v.name }))
+                             : [{ src: p.image, alt: p.alt || p.name }];
+    gal.replaceChildren(...slides.map((sl) => { const i = el("img"); i.src = sl.src || ""; i.alt = sl.alt; return i; }));
+    gal.scrollLeft = 0;
+    $("gal-prev").hidden = $("gal-next").hidden = slides.length < 2;
+    const sw = $("detail-colors");
+    sw.replaceChildren();
+    $("detail-colors-wrap").hidden = !vs.length;
+    vs.forEach((v, i) => {
+      const b = el("button", "swatch"); b.type = "button";
+      b.setAttribute("role", "radio"); b.setAttribute("aria-label", v.name); b.title = v.name;
+      const dot = el("span"); dot.style.background = v.hex || "#888"; b.append(dot);
+      b.onclick = () => { selectColor(i); goSlide(i); };
+      sw.append(b);
+    });
+    selectColor(0);
+  }
+  function selectColor(i) {
+    const vs = variantsOf(byId(activeProduct) || {});
+    activeColor = vs[i] ? vs[i].name : "";
+    $("detail-color-name").textContent = activeColor;
+    $("detail-colors").querySelectorAll(".swatch").forEach((b, j) => b.setAttribute("aria-checked", String(j === i)));
+  }
+  const slideIndex = () => { const g = $("detail-gallery"); return Math.round(g.scrollLeft / (g.clientWidth || 1)); };
+  function goSlide(i) {
+    const g = $("detail-gallery"), n = g.children.length;
+    if (!n) return;
+    i = (i + n) % n;
+    g.scrollTo({ left: i * g.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+
   /* ---------- Panier ---------- */
   function updateCart() {
-    Object.keys(cart).forEach((id) => { if (!byId(id) || byId(id).mode !== "direct") delete cart[id]; });
+    Object.keys(cart).forEach((k) => { const p = byId(splitKey(k).id); if (!p || p.mode !== "direct") delete cart[k]; });
     const totalCount = Object.values(cart).reduce((a, b) => a + b, 0);
     $("cart-count").textContent = totalCount;
     $("cart-count").hidden = totalCount === 0;
     const wrap = $("cart-items");
     wrap.replaceChildren();
     let total = 0;
-    Object.entries(cart).forEach(([id, quantity]) => {
-      const p = byId(id);
+    Object.entries(cart).forEach(([key, quantity]) => {
+      const { id, color } = splitKey(key), p = byId(id);
       total += p.price * quantity;
       const row = el("div", "cart-row");
       const left = el("div");
-      left.append(el("h2", "serif text-xl", p.name), el("p", "muted text-sm mt-1", S.money(p.price) + " / pièce"));
+      left.append(el("h2", "serif text-xl", p.name), el("p", "muted text-sm mt-1", (color ? "Couleur : " + color + " · " : "") + S.money(p.price) + " / pièce"));
       const right = el("div", "flex items-center gap-5 flex-wrap");
       const qty = el("div", "qty");
       const minus = el("button", null, "−"); minus.type = "button"; minus.setAttribute("aria-label", "Diminuer la quantité de " + p.name);
       const plus = el("button", null, "+"); plus.type = "button"; plus.setAttribute("aria-label", "Augmenter la quantité de " + p.name);
-      minus.onclick = () => { if (cart[id] > 1) cart[id]--; else delete cart[id]; updateCart(); };
-      plus.onclick = () => { if (cart[id] < 99) cart[id]++; updateCart(); };
+      minus.onclick = () => { if (cart[key] > 1) cart[key]--; else delete cart[key]; updateCart(); };
+      plus.onclick = () => { if (cart[key] < 99) cart[key]++; updateCart(); };
       qty.append(minus, el("span", null, quantity), plus);
       const remove = el("button", "muted underline text-sm", "Supprimer");
-      remove.type = "button"; remove.onclick = () => { delete cart[id]; updateCart(); };
+      remove.type = "button"; remove.onclick = () => { delete cart[key]; updateCart(); };
       right.append(qty, remove);
       row.append(left, right);
       wrap.append(row);
@@ -193,7 +240,7 @@
       customization: v("customization"),
     };
     if (requestType === "commande") {
-      record.items = Object.entries(cart).map(([id, q]) => ({ id, name: byId(id).name, price: byId(id).price, quantity: q }));
+      record.items = Object.entries(cart).map(([k, q]) => { const { id, color } = splitKey(k); return { id, name: label(byId(id).name, color), color, price: byId(id).price, quantity: q }; });
       record.total = record.items.reduce((a, i) => a + i.price * i.quantity, 0);
     }
     let saved;
@@ -242,19 +289,32 @@
     $("detail-action").addEventListener("click", () => {
       const p = byId(activeProduct);
       if (!p) return;
-      if (p.mode !== "direct") { openQuote("devis", p.name); return; }
-      cart[p.id] = (cart[p.id] || 0) + 1;
+      if (p.mode !== "direct") { openQuote("devis", label(p.name, activeColor)); return; }
+      const k = keyOf(p.id, activeColor);
+      cart[k] = (cart[k] || 0) + 1;
       updateCart();
       $("detail-feedback").textContent = "Article ajouté au panier.";
     });
     $("checkout-button").addEventListener("click", () => {
-      const summary = Object.entries(cart).map(([id, q]) => `${byId(id).name} × ${q}`).join(", ");
+      const summary = Object.entries(cart).map(([k, q]) => { const { id, color } = splitKey(k); return `${label(byId(id).name, color)} × ${q}`; }).join(", ");
       const total = updateCart();
       openQuote("commande", summary);
       $("request-quantity").value = String(Object.values(cart).reduce((a, b) => a + b, 0));
       $("request-description").value = "Demande de commande du panier. Total estimé : " + S.money(total) + ".";
     });
     $("quote-form").addEventListener("submit", submitRequest);
+    $("gal-prev").addEventListener("click", () => goSlide(slideIndex() - 1));
+    $("gal-next").addEventListener("click", () => goSlide(slideIndex() + 1));
+    $("detail-gallery").addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") { e.preventDefault(); goSlide(slideIndex() - 1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); goSlide(slideIndex() + 1); }
+    });
+    // Faire glisser la photo change aussi la couleur sélectionnée
+    let scrollT;
+    $("detail-gallery").addEventListener("scroll", () => {
+      clearTimeout(scrollT);
+      scrollT = setTimeout(() => { if (variantsOf(byId(activeProduct) || {}).length) selectColor(slideIndex()); }, 80);
+    });
 
     // Mise à jour en direct si le tableau de bord modifie les produits ou réglages
     window.addEventListener("diorea:change", (e) => {

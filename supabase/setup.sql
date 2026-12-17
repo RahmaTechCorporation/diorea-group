@@ -35,6 +35,7 @@ create table if not exists public.products (
   alt         text default '',
   visible     boolean not null default true,
   position    integer not null default 0,
+  variants    jsonb not null default '[]'::jsonb,  -- couleurs : [{name, hex, image}]
   created_at  timestamptz not null default now()
 );
 alter table public.products enable row level security;

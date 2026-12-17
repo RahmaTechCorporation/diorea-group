@@ -298,6 +298,49 @@
       imgWrap.append(image, preview, pick, imgMsg, link);
       form.append(imgWrap);
       field("alt", "Description de l’image (accessibilité)");
+
+      // Couleurs (comme sur les boutiques de mode : une photo par couleur)
+      const variants = (Array.isArray(p.variants) ? p.variants : []).map((v) => ({ ...v }));
+      const vWrap = el("div", "border-t line pt-5 mt-2");
+      vWrap.append(el("span", "label", "Couleurs disponibles"),
+        el("p", "muted text-xs mb-3", "Facultatif. Pour chaque couleur : choisissez la teinte, son nom et sa photo. Sur le site, le client touche la couleur ou fait glisser les photos."));
+      const vList = el("div", "grid gap-3");
+      const vMsg = el("p", "muted text-xs");
+      const addBtn = el("button", "secondary w-full mt-3"); addBtn.type = "button";
+      addBtn.innerHTML = '<i data-lucide="plus" width="16"></i> Ajouter une couleur';
+      const renderVariants = () => {
+        vList.replaceChildren();
+        variants.forEach((v, i) => {
+          const row = el("div", "variant-row");
+          const color = el("input"); color.type = "color"; color.value = v.hex || "#111111";
+          color.setAttribute("aria-label", "Teinte de la couleur " + (i + 1));
+          color.oninput = () => (v.hex = color.value);
+          const nm = el("input", "field"); nm.placeholder = "Nom (ex. Noir)"; nm.value = v.name || ""; nm.maxLength = 40;
+          nm.setAttribute("aria-label", "Nom de la couleur " + (i + 1));
+          nm.oninput = () => (v.name = nm.value.trim());
+          const thumbLabel = el("label"); thumbLabel.title = "Photo de cette couleur";
+          const th = el("img", "vthumb"); th.alt = "Photo de la couleur"; th.src = v.image || p.image || image.value || "";
+          const vf = el("input"); vf.type = "file"; vf.accept = "image/*"; vf.hidden = true;
+          vf.onchange = async () => {
+            const f = vf.files[0]; if (!f) return;
+            vMsg.textContent = "Envoi de la photo…"; save.disabled = true;
+            try { v.image = await S.uploadImage(f); th.src = v.image; vMsg.textContent = "Photo ajoutée pour « " + (v.name || "cette couleur") + " »."; }
+            catch (e) { vMsg.textContent = "L’envoi de la photo a échoué : " + e.message; }
+            save.disabled = false; vf.value = "";
+          };
+          thumbLabel.append(th, vf);
+          const del = el("button", "iconbtn !min-w-[36px] !min-h-[36px]"); del.type = "button";
+          del.innerHTML = '<i data-lucide="trash-2" width="15"></i>'; del.setAttribute("aria-label", "Retirer cette couleur");
+          del.onclick = () => { variants.splice(i, 1); renderVariants(); };
+          row.append(color, nm, thumbLabel, del);
+          vList.append(row);
+        });
+        icons();
+      };
+      addBtn.onclick = () => { variants.push({ name: "", hex: "#111111", image: "" }); renderVariants(); vList.lastChild?.querySelector(".field")?.focus(); };
+      vWrap.append(vList, addBtn, vMsg);
+      form.append(vWrap);
+      renderVariants();
       const syncPrice = () => { price.disabled = mode.value !== "direct"; };
       mode.onchange = syncPrice; syncPrice();
 
@@ -309,8 +352,12 @@
         const data = Object.fromEntries(new FormData(form));
         const pr = Number(price.value);
         if (data.mode === "direct" && !(pr > 0)) { msg.textContent = "Indiquez un prix positif pour l’achat direct."; return; }
+        if (variants.some((v) => !v.name && v.image)) { msg.textContent = "Donnez un nom à chaque couleur (ou retirez-la)."; return; }
+        const cleanVariants = variants.filter((v) => v.name).map((v) => ({ name: v.name, hex: v.hex || "#111111", image: v.image || "" }));
         save.disabled = true;
-        try { await S.saveProduct({ ...p, ...data, price: data.mode === "direct" ? pr : 0 }); }
+        const withVariants = cleanVariants.length || (p.variants && p.variants.length) ? { variants: cleanVariants } : {};
+        const { variants: _old, ...base } = p;
+        try { await S.saveProduct({ ...base, ...data, ...withVariants, price: data.mode === "direct" ? pr : 0 }); }
         catch (err) {
           save.disabled = false;
           msg.textContent = S.remote ? "Erreur : " + err.message : "Mémoire du navigateur pleine : supprimez des photos ou utilisez des images plus légères.";
