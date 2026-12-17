@@ -41,40 +41,35 @@
   <main id="main">
     <!-- ACCUEIL -->
     <section id="home-view" class="view fade">
-      <div class="shell hero">
-        <div class="hero-text">
-          <h1>DIOREA <span class="gold">GROUP</span></h1>
-          <p class="tagline">L’art de personnaliser vos idées</p>
-          <p class="hero-copy">Studio de création, impression et personnalisation sur mesure pour vos projets, vos événements et votre marque.</p>
-          <div class="hero-buttons flex flex-wrap gap-3 mt-9">
-            <button data-go="catalog" class="primary">Découvrir nos créations</button>
-            <button data-category="branding" class="secondary">Explorer nos services</button>
+      <!-- Grande image d'accueil : remplacez images/hero.jpg pour changer la photo -->
+      <div class="hero-banner">
+        <div class="hero-bg" role="img" aria-label="Créations DIOREA GROUP : tote bag, carnet, gourde, enveloppe et coffret aux couleurs de la marque"></div>
+        <div class="shell hero-inner">
+          <div class="hero-text">
+            <h1>DIOREA <span class="gold">GROUP</span></h1>
+            <p class="tagline">L’art de personnaliser vos idées</p>
+            <p class="hero-copy">Studio de création, impression<br class="hidden sm:inline"> et personnalisation sur mesure.</p>
+            <div class="hero-buttons flex flex-wrap gap-3 mt-8">
+              <button data-go="catalog" class="primary">Découvrir nos créations</button>
+              <button data-go="quote" class="secondary">Demander un devis</button>
+            </div>
           </div>
         </div>
-        <div class="portrait-wrap">
-          <img id="founder-photo" src="images/fondatrice.jpg" alt="Portrait de la fondatrice de DIOREA GROUP"
-            onerror="this.onerror=null;this.src='https://images.pexels.com/photos/34078750/pexels-photo-34078750.jpeg';this.alt='Portrait provisoire';document.getElementById('portrait-note').hidden=false">
-          <p id="portrait-note" class="portrait-note" hidden>Portrait provisoire · ajoutez images/fondatrice.jpg pour le remplacer</p>
+      </div>
+      <div class="shell universes-wrap">
+        <div class="universes">
+          <button data-category="impression" class="universe"><i data-lucide="printer" class="u-icon" width="34" height="34" stroke-width="1.3"></i><span class="u-body"><span class="u-title">Impression</span><span class="u-desc">Des supports imprimés pour donner vie à vos idées.</span></span><i data-lucide="arrow-right" class="u-arrow" width="18"></i></button>
+          <button data-category="personnalisation" class="universe"><i data-lucide="gift" class="u-icon" width="34" height="34" stroke-width="1.3"></i><span class="u-body"><span class="u-title">Personnalisation</span><span class="u-desc">Des créations uniques qui vous ressemblent.</span></span><i data-lucide="arrow-right" class="u-arrow" width="18"></i></button>
+          <button data-category="accessoires" class="universe"><i data-lucide="shopping-bag" class="u-icon" width="34" height="34" stroke-width="1.3"></i><span class="u-body"><span class="u-title">Accessoires</span><span class="u-desc">Des pièces élégantes qui affirment votre style.</span></span><i data-lucide="arrow-right" class="u-arrow" width="18"></i></button>
+          <button data-category="branding" class="universe"><i data-lucide="calendar-days" class="u-icon" width="34" height="34" stroke-width="1.3"></i><span class="u-body"><span class="u-title">Branding &amp; événementiel</span><span class="u-desc">Votre image, sublimée pour chaque occasion.</span></span><i data-lucide="arrow-right" class="u-arrow" width="18"></i></button>
         </div>
       </div>
-      <div class="shell">
+      <div class="shell mt-14">
         <div id="social-strip" class="social-strip" aria-label="Réseaux et contact"></div>
       </div>
       <div class="shell statement">
         <p class="eyebrow mb-5">L’ATELIER DIOREA</p>
         <h2>Vos idées prennent forme. Votre identité prend vie.</h2>
-      </div>
-      <div class="shell pb-20">
-        <div class="mb-7">
-          <p class="eyebrow mb-3">01 — 04 / NOS UNIVERS</p>
-          <h2 class="serif text-2xl">Quatre univers, une signature.</h2>
-        </div>
-        <div class="category-grid">
-          <button data-category="impression" class="category-card"><span class="cat-icon"><i data-lucide="files" width="23"></i></span><span class="flex-1"><span class="cat-number">01 / L’ATELIER</span><span class="cat-title block">IMPRESSION</span><span class="cat-desc block">Des supports imprimés pour donner vie à vos idées.</span></span><i data-lucide="arrow-up-right" class="cat-arrow" width="19"></i></button>
-          <button data-category="personnalisation" class="category-card"><span class="cat-icon"><i data-lucide="pen-tool" width="23"></i></span><span class="flex-1"><span class="cat-number">02 / SUR MESURE</span><span class="cat-title block">PERSONNALISATION</span><span class="cat-desc block">Des créations uniques, pensées selon vos envies.</span></span><i data-lucide="arrow-up-right" class="cat-arrow" width="19"></i></button>
-          <button data-category="accessoires" class="category-card"><span class="cat-icon"><i data-lucide="watch" width="23"></i></span><span class="flex-1"><span class="cat-number">03 / LA SÉLECTION</span><span class="cat-title block">ACCESSOIRES</span><span class="cat-desc block">Des pièces et des objets qui affirment votre style.</span></span><i data-lucide="arrow-up-right" class="cat-arrow" width="19"></i></button>
-          <button data-category="branding" class="category-card"><span class="cat-icon"><i data-lucide="badge" width="23"></i></span><span class="flex-1"><span class="cat-number">04 / VOTRE IMAGE</span><span class="cat-title block">BRANDING &amp; ÉVÉNEMENTIEL</span><span class="cat-desc block">Des solutions personnalisées pour votre marque et vos événements.</span></span><i data-lucide="arrow-up-right" class="cat-arrow" width="19"></i></button>
-        </div>
       </div>
       <div class="shell pb-24">
         <div class="contact-panel">

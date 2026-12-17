@@ -1,9 +1,6 @@
 # Dossier des photos
 
-Déposez ici vos photos (JPG, PNG ou WebP, idéalement moins de 500 Ko chacune).
-
-- **fondatrice.jpg** : remplace automatiquement le portrait de la page d'accueil.
-- Photos de produits : dans le tableau de bord → Produits → Modifier,
-  champ « Image », écrivez `images/nom-du-fichier.jpg`.
-
-Évitez les espaces et les accents dans les noms de fichiers (ex. `tote-bag-noir.jpg`).
+- **hero.jpg** : la grande image de la page d'accueil. Pour la changer, envoyez une nouvelle
+  photo portant exactement ce nom (format paysage, idéalement 2000 px de large, sans texte dessus).
+  Le côté gauche de l'image est fondu derrière le titre : placez le sujet plutôt à droite.
+- Les photos des produits s'ajoutent directement depuis le tableau de bord (Produits → Modifier).
