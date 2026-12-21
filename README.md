@@ -5,13 +5,13 @@ Site statique (HTML/CSS/JS, sans serveur) prêt pour **GitHub Pages**.
 | Page | Rôle |
 |---|---|
 | `index.html` | Site public : accueil, catalogue, fiches produits, panier, demande de devis |
-| `dashboard.html` | Tableau de bord : statistiques, demandes clients, gestion des produits, réglages |
+| (adresse privée) | Tableau de bord : statistiques, demandes clients, gestion des produits, réglages |
 
 ## Mettre en ligne avec GitHub Pages
 1. Sur GitHub : **Settings → Pages**.
 2. *Source* : **Deploy from a branch**, branche `main`, dossier `/ (root)`.
 3. Le site sera disponible sur `https://<votre-compte>.github.io/<nom-du-repo>/`
-   et le tableau de bord sur `.../dashboard.html`.
+   et le tableau de bord à une adresse privée, communiquée uniquement à l’équipe (aucun lien ne pointe vers elle depuis le site).
 
 ## Tableau de bord
 - Mode navigateur : code **1234** (à changer dans Réglages). Mode Supabase : e-mail + mot de passe administrateur.
@@ -41,7 +41,7 @@ seulement voir les produits et envoyer une demande.
 ## Structure
 ```
 index.html          site public
-dashboard.html      tableau de bord
+gestion-….html     tableau de bord (adresse privée)
 assets/style.css    styles
 assets/config.js    connexion Supabase (URL + clé publique)
 assets/store.js     données : mode navigateur ou Supabase
