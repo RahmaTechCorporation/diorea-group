@@ -1,246 +1,63 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DIOREA GROUP — L’art de personnaliser vos idées</title>
-  <meta name="description" content="Impression, personnalisation, accessoires et créations sur mesure pour vos projets, vos événements et votre marque.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="assets/style.css?v=202612172245">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DIOREA GROUP, objets personnalisés à votre nom</title>
+<meta name="description" content="Écrivez un nom et voyez-le sur l’objet : tapis de prière, tasses, thermos, casquettes, tote bags, polos et cadeaux personnalisés pour vous, vos événements et votre entreprise.">
+<meta property="og:title" content="DIOREA GROUP, objets personnalisés à votre nom">
+<meta property="og:description" content="Écrivez un nom, voyez-le sur l’objet et commandez en quelques clics.">
+<meta property="og:image" content="https://rahmatechcorporation.github.io/diorea-group/images/accueil-diorea.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css?v=202612221930">
 </head>
 <body>
-  <header class="topbar dk-top">
-    <div class="dk-bar">
-      <button type="button" data-go="home" aria-label="Accueil DIOREA GROUP" class="brand dk-brand">DIOREA GROUP</button>
-      <nav class="desktop-nav dk-nav" aria-label="Navigation principale">
-        <button data-go="home" data-nav="home" class="dk-link on"><i data-lucide="home" width="16"></i>Accueil</button>
-        <button data-go="catalog" data-nav="catalog" class="dk-link">Catalogue</button>
-        <div class="dk-drop">
-          <button type="button" class="dk-link" aria-haspopup="true">Nos services<i data-lucide="chevron-down" width="14"></i></button>
-          <div class="dk-menu">
-            <button data-category="impression">Impression</button>
-            <button data-category="personnalisation">Personnalisation</button>
-            <button data-category="accessoires">Accessoires</button>
-            <button data-category="branding">Branding &amp; événementiel</button>
-          </div>
-        </div>
-        <button data-goto="about" class="dk-link">À propos</button>
-        <button data-go="quote" data-nav="quote" class="dk-link">Contact</button>
-      </nav>
-      <div class="dk-right">
-        <button type="button" data-search class="dk-icon" aria-label="Rechercher un produit"><i data-lucide="search" width="21"></i></button>
-        <button type="button" data-go="cart" class="dk-icon" aria-label="Voir le panier"><i data-lucide="shopping-cart" width="21"></i><span id="cart-count" class="count" hidden>0</span></button>
-        <button id="menu-toggle" type="button" class="dk-icon mobile-toggle" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-menu"><i data-lucide="menu" width="22"></i></button>
-      </div>
-    </div>
-    <nav id="mobile-menu" class="dk-mobile" aria-label="Navigation mobile" hidden>
-      <button data-go="home">Accueil</button>
-      <button data-go="catalog">Catalogue</button>
-      <button data-category="impression">Impression</button>
-      <button data-category="personnalisation">Personnalisation</button>
-      <button data-category="accessoires">Accessoires</button>
-      <button data-category="branding">Branding &amp; événementiel</button>
-      <button data-go="quote">Contact / devis</button>
-    </nav>
-  </header>
+<script>try{if(!location.hash&&!sessionStorage.getItem('diorea-vu')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('ouvre')}catch(e){}</script>
+<button id="rideau" type="button" aria-label="Passer l’animation"><svg viewBox="0 0 860 300" aria-hidden="true"><path pathLength="1" d="M-700 60C-420 -60 -260 260 -40 232S250 214 430 226S760 262 900 214S1300 40 1600 150"/><text x="430" y="180" text-anchor="middle" textLength="700">DIOREA</text></svg></button>
+<header><div class="in"><a class="logo" href="#accueil">DIOREA GROUP</a>
+<nav aria-label="Navigation principale"><a href="#atelier">Personnaliser</a><a href="#boutique">Boutique</a><a href="#equipes">Entreprises</a><a href="#commander">Comment commander</a><button type="button" data-devis>Demander un devis</button></nav>
+<button id="ouvrir" type="button">Ma sélection (<span id="nb">0</span>)</button></div></header>
+<main id="site">
+<section class="ouv sombre" id="accueil"><div class="pans" id="pans" role="group" aria-label="Objets à personnaliser"></div>
+<div class="ouv-bas"><h1>Ici, tout porte votre nom</h1><form id="ouv-f"><div><label for="ouv-t">Votre prénom ou votre marque</label><input class="champ" id="ouv-t" maxlength="26" autocomplete="off" placeholder="Écrivez ici"></div><button class="btn or">Personnaliser cet objet</button>
+<div class="ouv-liens"><a href="#boutique">Voir les produits</a><button type="button" id="pause">Mettre en pause</button><button type="button" id="revoir">Revoir l’ouverture</button></div></form></div></section>
+<section class="atelier sombre" id="atelier">
+ <div class="reg">
+  <h2>Écrivez un nom, <span style="white-space:nowrap">voyez-le</span> sur l’objet</h2>
+  <div class="objets" id="objets" role="group" aria-label="Choisir un objet"></div>
+  <div><label for="texte">Prénom, marque ou petit mot</label><input class="champ" id="texte" maxlength="26" autocomplete="off"></div>
+  <div class="ligne"><div><label id="l-style">Écriture</label><div class="styles" id="styles" role="group" aria-labelledby="l-style"></div></div>
+  <div><label id="l-encre">Couleur</label><div class="encres" id="encres" role="group" aria-labelledby="l-encre"></div></div></div>
+  <div><label class="fich"><span id="fich-t">Ajouter mon logo ou ma photo</span><input type="file" id="logo-f" accept="image/*"></label> <button type="button" class="oter" id="logo-x" hidden>Retirer</button></div>
+  <div class="act"><b id="prix"></b><button class="btn or" id="ajout" type="button">Ajouter à ma sélection</button></div>
+ </div>
+ <div class="scene"><svg id="scene" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="sc-t"><title id="sc-t"></title>
+  <image id="fond" x="0" y="0"/><g id="pose" class="pose"><image class="visuel" preserveAspectRatio="xMidYMid meet"/><text class="mot" text-anchor="middle" dominant-baseline="central"></text></g></svg></div>
+</section>
+<section class="band" id="boutique"><div class="in"><h2>Que cherchez-vous ?</h2><div class="besoins" id="besoins"></div><div class="outils"><input class="champ" id="cherche" type="search" placeholder="Chercher un produit" aria-label="Chercher un produit"><div class="rayons" id="rayons" role="group" aria-label="Rayons"></div></div><div class="grille" id="grille"></div><p id="rien" role="status">Chargement du catalogue…</p></div></section>
+<section class="equipe" id="equipes"><div role="img" aria-label="Trois polos personnalisés avec le logo d’une entreprise"></div>
+ <div class="calc"><h2>Habillez toute votre équipe</h2><p>Polos, casquettes, sacs : choisissez l’article et la quantité, le budget s’affiche tout de suite.</p>
+ <div><label for="c-art">Article</label><select class="champ" id="c-art"></select></div>
+ <div><label for="c-q">Quantité : <span id="c-n"></span></label><input type="range" id="c-q" min="5" max="200" step="5" value="25"></div>
+ <div><output id="c-t" for="c-art c-q"></output><small>Au prix unitaire du catalogue. Le devis final vous est confirmé par DIOREA.</small></div>
+ <button type="button" class="btn plein" id="c-devis">Demander ce devis</button></div></section>
+<section class="band sombre" id="commander"><div class="in"><h2>Commander sans créer de compte</h2><ol class="etapes">
+ <li><h3>Vous composez</h3><p>Choisissez un objet, écrivez votre texte ou ajoutez votre logo.</p></li>
+ <li><h3>Vous envoyez</h3><p>Laissez votre nom et votre téléphone. DIOREA reçoit aussitôt votre commande et votre visuel.</p></li>
+ <li><h3>Nous créons</h3><p>DIOREA confirme avec vous le visuel, le prix et le délai, puis fabrique.</p></li></ol></div></section>
+</main>
 
-  <main id="main">
-    <!-- ACCUEIL -->
-    <section id="home-view" class="view fade dk">
-      <!-- Image d'accueil : images/accueil-diorea.jpg -->
-      <div class="dk-hero">
-        <img class="dk-hero-m" src="images/accueil-diorea.jpg" alt="">
-        <div class="dk-hero-in">
-          <h1 class="sr-only">DIOREA GROUP</h1>
-          <p class="dk-grp" aria-hidden="true">GROUP</p>
-          <p class="dk-script">L’art de personnaliser vos idées</p>
-          <p class="dk-copy">Impression, personnalisation, accessoires et branding…<br>Découvrez un univers unique, pensé pour vous.</p>
-          <div class="dk-btns">
-            <button data-go="catalog" class="dk-b1"><i data-lucide="shopping-bag" width="18"></i>Explorer le catalogue<i data-lucide="arrow-right" width="16"></i></button>
-            <button data-go="quote" class="dk-b2"><i data-lucide="calculator" width="17"></i>Demander un devis</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="shell dk-cards">
-        <div class="category-grid">
-          <button data-category="impression" class="category-card"><span class="cat-icon"><i data-lucide="files" width="23"></i></span><span class="flex-1"><span class="cat-number">01 / L’ATELIER</span><span class="cat-title block">IMPRESSION</span><span class="cat-desc block">Des supports imprimés pour donner vie à vos idées.</span></span><i data-lucide="arrow-up-right" class="cat-arrow" width="19"></i></button>
-          <button data-category="personnalisation" class="category-card"><span class="cat-icon"><i data-lucide="pen-tool" width="23"></i></span><span class="flex-1"><span class="cat-number">02 / SUR MESURE</span><span class="cat-title block">PERSONNALISATION</span><span class="cat-desc block">Des créations uniques, pensées selon vos envies.</span></span><i data-lucide="arrow-up-right" class="cat-arrow" width="19"></i></button>
-          <button data-category="accessoires" class="category-card"><span class="cat-icon"><i data-lucide="watch" width="23"></i></span><span class="flex-1"><span class="cat-number">03 / LA SÉLECTION</span><span class="cat-title block">ACCESSOIRES</span><span class="cat-desc block">Des pièces et des objets qui affirment votre style.</span></span><i data-lucide="arrow-up-right" class="cat-arrow" width="19"></i></button>
-          <button data-category="branding" class="category-card"><span class="cat-icon"><i data-lucide="badge" width="23"></i></span><span class="flex-1"><span class="cat-number">04 / VOTRE IMAGE</span><span class="cat-title block">BRANDING &amp; ÉVÉNEMENTIEL</span><span class="cat-desc block">Des solutions personnalisées pour votre marque et vos événements.</span></span><i data-lucide="arrow-up-right" class="cat-arrow" width="19"></i></button>
-        </div>
-      </div>
-
-      <div id="about" class="shell dk-row">
-        <div class="dk-sm-img" role="img" aria-label="Sac DIOREA aux lettres dorées"></div>
-        <div>
-          <p class="dk-eb">LE SUR-MESURE</p>
-          <h2>Chaque détail compte</h2>
-          <p>Logo, initiales, couleurs, finitions dorées…<br>Chaque pièce est pensée à l’image du client.</p>
-        </div>
-        <span class="dk-vl" aria-hidden="true"></span>
-        <div>
-          <p class="dk-eb">NOTRE SAVOIR-FAIRE EN 3 ÉTAPES</p>
-          <div class="dk-steps">
-            <div><span class="n">1</span><i data-lucide="lightbulb" width="30" stroke-width="1.4"></i><b>Vous imaginez</b></div>
-            <div><span class="n">2</span><i data-lucide="pencil" width="30" stroke-width="1.4"></i><b>Nous créons</b></div>
-            <div><span class="n">3</span><i data-lucide="gem" width="30" stroke-width="1.4"></i><b>Vous rayonnez</b></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="dk-cat">
-        <div class="dk-cat-in">
-          <div>
-            <p class="dk-eb gold2">NOTRE CATALOGUE</p>
-            <h2>Découvrez nos créations</h2>
-            <p class="dk-cat-p">Filtrez par univers ou recherchez un produit pour trouver la pièce parfaite.</p>
-            <form id="home-search" class="dk-search" role="search">
-              <i data-lucide="search" width="15"></i>
-              <input id="home-search-input" type="search" placeholder="Rechercher un produit…" aria-label="Rechercher un produit">
-              <button type="submit" aria-label="Rechercher"><i data-lucide="search" width="16"></i></button>
-            </form>
-          </div>
-          <div id="featured" class="dk-cards4"></div>
-          <div class="dk-tk">
-            <h3>Suivez notre univers</h3>
-            <small>sur TikTok</small>
-            <a id="tk-handle" class="dk-tk-h" target="_blank" rel="noopener"><span class="tk-logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M16 3c.4 2.3 1.9 3.8 4 4v3c-1.5 0-2.9-.4-4-1.1V15a6 6 0 1 1-6-6v3.1A3 3 0 1 0 13 15V3h3z"/></svg></span><span id="tk-name">@dior_designer</span></a>
-            <a id="tk-videos" class="dk-tk-v" target="_blank" rel="noopener"><i data-lucide="play" width="12"></i>Voir nos vidéos<i data-lucide="arrow-right" width="12"></i></a>
-            <div id="social-strip" class="dk-social" aria-label="Réseaux et contact"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CATALOGUE -->
-    <section id="catalog-view" class="view shell section-pad" hidden>
-      <div class="page-intro">
-        <p class="eyebrow">LA COLLECTION</p>
-        <h1 id="catalog-heading" class="page-heading">Toutes les créations</h1>
-        <p id="catalog-description" class="muted max-w-2xl leading-relaxed">Explorez nos univers et nos créations.</p>
-      </div>
-      <div class="md:max-w-sm w-full mb-7">
-        <label class="label" for="catalog-search">Rechercher dans la collection</label>
-        <input id="catalog-search" class="field" type="search" placeholder="Produit, idée, catégorie…">
-      </div>
-      <div id="filters" class="flex flex-wrap gap-2 mb-9" aria-label="Filtrer les produits">
-        <button class="filter active" data-filter="all">Tout voir</button>
-        <button class="filter" data-filter="impression">Impression</button>
-        <button class="filter" data-filter="personnalisation">Personnalisation</button>
-        <button class="filter" data-filter="accessoires">Accessoires</button>
-        <button class="filter" data-filter="branding">Branding &amp; événementiel</button>
-      </div>
-      <div id="products" class="products"></div>
-      <p id="no-results" class="muted py-16 text-center" hidden>Aucun résultat. Essayez un autre terme ou une autre catégorie.</p>
-    </section>
-
-    <!-- FICHE PRODUIT -->
-    <section id="detail-view" class="view shell section-pad" hidden>
-      <button data-go="catalog" class="muted text-sm mb-8 hover:text-[#9c7b45]">← Retour au catalogue</button>
-      <div class="detail-layout">
-        <div>
-          <div class="gallery-wrap">
-            <div id="detail-gallery" class="gallery" tabindex="0" aria-label="Photos du produit"></div>
-            <button id="gal-prev" class="gal-btn left-3" type="button" aria-label="Photo précédente"><i data-lucide="chevron-left" width="20"></i></button>
-            <button id="gal-next" class="gal-btn right-3" type="button" aria-label="Photo suivante"><i data-lucide="chevron-right" width="20"></i></button>
-          </div>
-          <div id="detail-colors-wrap" class="mt-5" hidden>
-            <p class="text-sm text-[#2b2622] mb-2">Couleur : <strong id="detail-color-name"></strong></p>
-            <div id="detail-colors" class="flex flex-wrap gap-1" role="radiogroup" aria-label="Choisir une couleur"></div>
-          </div>
-        </div>
-        <div class="pt-3">
-          <p id="detail-category" class="eyebrow"></p>
-          <h1 id="detail-title" class="page-heading"></h1>
-          <p id="detail-description" class="detail-info mb-8"></p>
-          <div class="border-t border-b line py-6 mb-7">
-            <p class="eyebrow mb-3">CARACTÉRISTIQUES &amp; OPTIONS</p>
-            <p id="detail-options" class="detail-info text-sm" style="white-space:pre-line"></p>
-            <p class="muted text-sm mt-3">Formats, délais et livraison : à confirmer selon le projet.</p>
-          </div>
-          <p id="detail-price" class="serif text-3xl mb-6" hidden></p>
-          <button id="detail-action" class="primary w-full sm:w-auto" type="button"></button>
-          <p id="detail-feedback" class="text-sm mt-4" role="status"></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- PANIER -->
-    <section id="cart-view" class="view shell section-pad" hidden>
-      <p class="eyebrow">VOTRE SÉLECTION</p>
-      <h1 class="page-heading">Le panier</h1>
-      <p class="muted mb-8">Aucun paiement en ligne : votre commande est envoyée comme demande, nous vous recontactons pour confirmer.</p>
-      <div id="cart-items"></div>
-      <p id="cart-empty" class="notice my-8">Votre panier est vide. Parcourez les créations pour commencer.</p>
-      <div id="cart-summary" class="mt-8 max-w-md ml-auto" hidden>
-        <div class="flex justify-between text-lg mb-3"><span>Total estimé</span><strong id="cart-total"></strong></div>
-        <p class="muted text-xs mb-6">Le tarif final et la disponibilité sont confirmés avec vous.</p>
-        <button id="checkout-button" class="primary w-full" type="button">Envoyer une demande de commande</button>
-      </div>
-      <button data-go="catalog" class="secondary mt-7" type="button">Continuer à explorer</button>
-    </section>
-
-    <!-- DEVIS -->
-    <section id="quote-view" class="view shell section-pad" hidden>
-      <div class="max-w-3xl mx-auto">
-        <p class="eyebrow">UN PROJET À IMAGINER ?</p>
-        <h1 class="page-heading">Racontez-nous votre projet.</h1>
-        <p class="muted leading-relaxed mb-8">Précisez votre besoin : nous vous recontactons avec une proposition. Aucun paiement n’est effectué ici.</p>
-        <form id="quote-form" class="grid sm:grid-cols-2 gap-5">
-          <div><label class="label" for="client-name">Nom *</label><input class="field" id="client-name" name="name" required maxlength="100" autocomplete="name"></div>
-          <div><label class="label" for="client-email">Adresse e-mail *</label><input class="field" id="client-email" name="email" type="email" required maxlength="160" autocomplete="email"></div>
-          <div><label class="label" for="client-phone">Téléphone / WhatsApp</label><input class="field" id="client-phone" name="phone" type="tel" maxlength="40" autocomplete="tel"></div>
-          <div><label class="label" for="request-product">Produit ou service concerné *</label><input class="field" id="request-product" name="product" required maxlength="300"></div>
-          <div><label class="label" for="request-quantity">Quantité souhaitée</label><input class="field" id="request-quantity" name="quantity" maxlength="50" placeholder="Ex. 50 pièces"></div>
-          <div><label class="label" for="reference-name">Référence éventuelle</label><input class="field" id="reference-name" name="reference" maxlength="120" placeholder="Nom de la référence, si besoin"></div>
-          <div class="sm:col-span-2"><label class="label" for="request-description">Décrivez votre besoin *</label><textarea class="field min-h-32" id="request-description" name="description" required maxlength="2000"></textarea></div>
-          <div class="sm:col-span-2"><label class="label" for="request-customization">Personnalisation souhaitée : texte, visuel, couleur, format…</label><textarea class="field min-h-24" id="request-customization" name="customization" maxlength="1200"></textarea></div>
-          <div class="sm:col-span-2">
-            <button id="submit-request" class="primary" type="submit">Envoyer ma demande</button>
-            <p id="request-message" class="mt-4 text-sm" role="status" aria-live="polite"></p>
-            <a id="whatsapp-follow" class="secondary mt-3" target="_blank" rel="noopener" hidden><i data-lucide="message-circle" width="16"></i> Envoyer aussi par WhatsApp</a>
-          </div>
-        </form>
-      </div>
-    </section>
-  </main>
-
-  <a id="wa-float" class="dk-wa" target="_blank" rel="noopener" hidden><i data-lucide="message-circle" width="26"></i><span><b>Commander sur WhatsApp</b><small>Échangez avec notre équipe</small></span></a>
-
-  <footer>
-    <div class="shell grid sm:grid-cols-3 gap-10">
-      <div>
-        <div class="brand mb-4">DIOREA <span class="gold">GROUP</span></div>
-        <p class="muted text-sm max-w-xs leading-relaxed">Impression, personnalisation, accessoires et créations de communication visuelle.</p>
-      </div>
-      <div>
-        <p class="eyebrow mb-4">EXPLORER</p>
-        <div class="grid gap-3">
-          <button data-category="impression">Impression</button>
-          <button data-category="personnalisation">Personnalisation</button>
-          <button data-category="accessoires">Accessoires</button>
-          <button data-category="branding">Branding &amp; événementiel</button>
-        </div>
-      </div>
-      <div>
-        <p class="eyebrow mb-4">INFORMATIONS</p>
-        <div id="footer-links" class="grid gap-3">
-          <button data-go="quote">Contact / demande de devis</button>
-        </div>
-      </div>
-    </div>
-    <div class="shell mt-12 pt-5 border-t line muted text-xs flex justify-between flex-wrap gap-3">
-      <span>© <span id="year"></span> DIOREA GROUP</span>
-    </div>
-  </footer>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-  <script src="assets/config.js?v=202612172245"></script>
-  <script src="assets/store.js?v=202612172245"></script>
-  <script src="assets/site.js?v=202612172245"></script>
+<footer><div class="in"><span class="logo">DIOREA GROUP</span><span id="liens" class="liens"></span><button type="button" class="oter" data-devis>Demander un devis</button></div></footer>
+<a id="wa" target="_blank" rel="noopener" aria-label="Écrire à DIOREA sur WhatsApp"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5 5 16.2A8.5 8.5 0 1 1 8.2 19.2z"/><path d="M9 8.6c0 3.6 2.8 6.4 6.4 6.4l.6-1.7-2-1-.9.9c-1-.4-1.8-1.2-2.2-2.2l.9-.9-1-2z" fill="#fff" stroke="none"/></svg></a>
+<dialog id="produit" aria-label="Fiche produit"></dialog>
+<dialog id="panier" aria-label="Ma sélection"><div><button class="fermer" type="button" data-fermer aria-label="Fermer">×</button><h2>Ma sélection</h2><div id="arts" style="display:grid;gap:16px"></div><p id="total"></p><button type="button" class="btn or" id="envoi">Passer la commande</button></div></dialog>
+<dialog id="coord" aria-label="Vos coordonnées"></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="assets/config.js?v=202612221930"></script>
+<script src="assets/store.js?v=202612221930"></script>
+<script src="assets/atelier.js?v=202612221930"></script>
+<script src="assets/site.js?v=202612221930"></script>
 </body>
 </html>

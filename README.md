@@ -4,7 +4,7 @@ Site statique (HTML/CSS/JS, sans serveur) prêt pour **GitHub Pages**.
 
 | Page | Rôle |
 |---|---|
-| `index.html` | Site public : accueil, catalogue, fiches produits, panier, demande de devis |
+| `index.html` | Site public : ouverture animée, atelier de personnalisation, boutique, sélection, commande et devis |
 | (adresse privée) | Tableau de bord : statistiques, demandes clients, gestion des produits, réglages |
 
 ## Mettre en ligne avec GitHub Pages
@@ -18,7 +18,9 @@ Site statique (HTML/CSS/JS, sans serveur) prêt pour **GitHub Pages**.
 - Vue d’ensemble : nombre de demandes, commandes, graphique sur 14 jours, produits les plus demandés.
 - Demandes : recherche, filtres, changement de statut (nouveau / en cours / traité / annulé),
   notes internes, réponse par WhatsApp ou e-mail, export CSV.
-- Produits : ajout, modification, suppression, masquer/afficher, prix, image (URL).
+- Chaque commande montre l’objet tel que le client l’a composé (texte, écriture, couleur, image).
+- Un produit sans vraie photo (photo d’exemple) reste masqué du site ; un prix sous 100 FCFA s’affiche « Prix à confirmer ».
+- Produits : rayon, ajout, modification, suppression, masquer/afficher, prix, image (URL).
 - Réglages : TikTok, Instagram, WhatsApp, e-mail, code d’accès, sauvegarde/import JSON.
 
 ## Base de données en ligne (Supabase) — pour que tout soit public
@@ -42,7 +44,10 @@ seulement voir les produits et envoyer une demande.
 ```
 index.html          site public
 gestion-….html     tableau de bord (adresse privée)
-assets/style.css    styles
+assets/site.css     styles du site public
+assets/style.css    styles du tableau de bord
+assets/atelier.js   aperçu de personnalisation (supports, écritures, couleurs), partagé
+images/atelier/     photos vierges des supports
 assets/config.js    connexion Supabase (URL + clé publique)
 assets/store.js     données : mode navigateur ou Supabase
 supabase/setup.sql  création des tables, règles de sécurité et stockage des photos

@@ -349,3 +349,6 @@ footer{border-top:1px solid var(--line);background:var(--cream);padding:55px 0 3
 }
 @media(max-width:560px){.dk-brand{font-size:1.2rem}.dk-btns{flex-direction:column}.dk-b1,.dk-b2{justify-content:center}.dk .category-card{padding:20px 17px;gap:13px;min-height:130px}.dk .cat-icon{width:43px;height:43px}.dk .cat-title{font-size:.87rem}.dk .cat-desc{font-size:.76rem}.dk-cat-in{padding-bottom:96px}.dk-wa{right:12px;bottom:12px}}
 @media(max-width:560px){.dk-wa{padding:13px;border-radius:50%}.dk-wa span{display:none}}
+
+/* Aperçu des articles personnalisés dans une demande */
+.apercu{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}.apercu>svg{width:150px;height:130px;border-radius:12px}

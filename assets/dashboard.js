@@ -111,7 +111,7 @@
     // Top produits
     const counts = {};
     reqs.forEach((r) => {
-      const names = r.items ? r.items.map((i) => i.name) : [r.product || "—"];
+      const names = (r.product || "—").split(", ").map((n) => n.replace(/ × \d+$/, ""));
       names.forEach((n) => (counts[n] = (counts[n] || 0) + 1));
     });
     const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
@@ -153,7 +153,7 @@
     body.replaceChildren();
     list.forEach((r) => {
       const tr = el("tr", "clickable");
-      const client = el("td"); client.append(el("div", "font-semibold", r.name), el("div", "muted text-xs", r.email));
+      const client = el("td"); client.append(el("div", "font-semibold", r.name), el("div", "muted text-xs", r.phone || r.email));
       const type = el("td"); type.append(pill(r.type, r.type === "commande" ? "Commande" : "Devis"));
       const status = el("td"); status.append(pill(r.status, STATUS[r.status]));
       const prod = el("td", null, (r.product || "").slice(0, 60));
@@ -175,9 +175,32 @@
   $("drawer-bg").addEventListener("click", (e) => { if (e.target.id === "drawer-bg") closeDrawer(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
 
-  function openRequest(id) {
-    const r = D.requests.find((x) => x.id === id);
+  /* Aperçu de chaque article tel que le client l'a composé */
+  function apercu(items) {
+    const A = window.DioreaAtelier, box = el("div", "grid gap-4 mt-5"), poses = [];
+    items.forEach((i) => {
+      const v = A.valider(i.v), t = String(i.text || "").slice(0, 60);
+      if (!v) return;
+      const row = el("div", "apercu"); row.innerHTML = A.vue(v.sup);
+      const txt = el("div");
+      txt.append(el("p", "font-semibold", `${i.name} × ${i.quantity}`));
+      if (t) txt.append(el("p", null, "« " + t + " »"));
+      if (i.style) txt.append(el("p", "muted text-sm", i.style));
+      if (v.im) {
+        const a = el("a", "underline text-sm", "Télécharger l’image du client");
+        a.href = v.im; a.download = "image-client." + v.im.slice(11, v.im.indexOf(";")); txt.append(a);
+      }
+      row.append(txt); box.append(row);
+      poses.push(() => A.poser(row.querySelector(".pose"), v, t));
+    });
+    return { box, poser: () => poses.forEach((f) => f()) };
+  }
+
+  async function openRequest(id) {
+    let r = D.requests.find((x) => x.id === id);
     if (!r) return;
+    try { r = (await S.getRequest(id)) || r; } catch (e) { console.warn(e); }
+    let ap = null;
     openDrawer((d) => {
       const head = el("div", "flex justify-between items-start mb-4");
       const h = el("div"); h.append(el("p", "eyebrow", r.type === "commande" ? "COMMANDE" : "DEMANDE DE DEVIS"), el("h2", "serif text-3xl mt-2", r.name));
@@ -207,9 +230,11 @@
       const dl = el("dl", "dl");
       const add = (k, v) => { if (v) { dl.append(el("dt", null, k), el("dd", null, v)); } };
       add("E-mail", r.email); add("Téléphone", r.phone); add("Produit / service", r.product); add("Quantité", r.quantity);
-      if (r.items) add("Articles", r.items.map((i) => `${i.name} × ${i.quantity} — ${S.money(i.price * i.quantity)}`).join("\n") + "\nTotal : " + S.money(r.total));
+      const items = Array.isArray(r.items) ? r.items : [];
+      if (items.length) add("Articles", items.map((i) => `${i.name} × ${i.quantity} — ${i.price ? S.money(i.price * i.quantity) : "prix à confirmer"}`).join("\n") + "\nTotal : " + (r.total ? S.money(r.total) : "à confirmer"));
       add("Besoin", r.description); add("Personnalisation", r.customization);
       d.append(dl);
+      if (items.length) { ap = apercu(items); d.append(ap.box); }
 
       const notesWrap = el("div", "mt-6"); notesWrap.append(el("label", "label", "Notes internes"));
       const notes = el("textarea", "field min-h-24"); notes.value = r.notes || "";
@@ -220,6 +245,7 @@
       del.onclick = async () => { if (confirm("Supprimer définitivement cette demande ?") && await act(() => S.deleteRequest(r.id), "Demande supprimée")) closeDrawer(); };
       d.append(del);
     });
+    if (ap) { ap.poser(); document.fonts?.ready.then(ap.poser); }
   }
 
   $("export-csv").addEventListener("click", () => {
@@ -240,15 +266,18 @@
       chk.setAttribute("aria-label", "Visible sur le site : " + p.name);
       chk.onchange = () => act(() => S.saveProduct({ ...p, visible: chk.checked }), chk.checked ? "Produit affiché" : "Produit masqué");
       vis.append(chk);
-      const act = el("td"); const edit = el("button", "underline text-[#9c7b45]", "Modifier"); edit.onclick = () => openProductEditor(p.id); act.append(edit);
-      tr.append(imgTd, el("td", "font-semibold", p.name), el("td", null, S.CATEGORIES[p.category]),
-        el("td", null, p.mode === "direct" ? "Achat direct" : "Sur devis"), el("td", null, p.mode === "direct" ? S.money(p.price) : "—"), vis, act);
+      const actTd = el("td"); const edit = el("button", "underline text-[#9c7b45]", "Modifier"); edit.onclick = () => openProductEditor(p.id); actTd.append(edit);
+      const nameTd = el("td", "font-semibold", p.name);
+      if (S.isSample(p)) nameTd.append(el("div", "muted text-xs font-normal", "Masqué du site : ajoutez votre vraie photo"));
+      if (p.mode === "direct" && !S.prixDe(p)) nameTd.append(el("div", "err text-xs font-normal", "Prix à vérifier : le site affiche « Prix à confirmer »"));
+      tr.append(imgTd, nameTd, el("td", null, S.CATEGORIES[S.rayonOf(p)]),
+        el("td", null, p.mode === "direct" ? "Achat direct" : "Sur devis"), el("td", null, p.mode === "direct" ? S.money(p.price) : "—"), vis, actTd);
       body.append(tr);
     });
   }
   function openProductEditor(id) {
     const existing = D.products.find((p) => p.id === id);
-    const p = existing || { id: S.uid("prod"), name: "", category: "impression", mode: "quote", price: 0, tagline: "", description: "", options: "", image: "", alt: "", visible: true };
+    const p = existing || { id: S.uid("prod"), name: "", category: "objets", mode: "quote", price: 0, tagline: "", description: "", options: "", image: "", alt: "", visible: true };
     openDrawer((d) => {
       const head = el("div", "flex justify-between items-start mb-6");
       head.append(el("h2", "serif text-3xl", existing ? "Modifier le produit" : "Nouveau produit"));
@@ -262,11 +291,11 @@
         if (type === "select") { input = el("select", "field"); opts.forEach(([v, t]) => { const o = el("option", null, t); o.value = v; input.append(o); }); }
         else if (type === "textarea") input = el("textarea", "field min-h-20");
         else { input = el("input", "field"); input.type = type; }
-        input.id = "pf-" + key; input.name = key; input.value = p[key] ?? "";
+        input.id = "pf-" + key; input.name = key; input.value = key === "category" ? S.rayonOf(p) : p[key] ?? "";
         w.append(l, input); form.append(w); return input;
       };
       const name = field("name", "Nom *"); name.required = true; name.maxLength = 120;
-      field("category", "Catégorie", "select", Object.entries(S.CATEGORIES));
+      field("category", "Rayon", "select", Object.entries(S.CATEGORIES));
       const mode = field("mode", "Mode de vente", "select", [["quote", "Sur devis"], ["direct", "Achat direct (avec prix)"]]);
       const price = field("price", "Prix (FCFA)", "number"); price.min = 0; price.step = 1;
       field("tagline", "Accroche courte");
@@ -351,7 +380,7 @@
         e.preventDefault();
         const data = Object.fromEntries(new FormData(form));
         const pr = Number(price.value);
-        if (data.mode === "direct" && !(pr > 0)) { msg.textContent = "Indiquez un prix positif pour l’achat direct."; return; }
+        if (data.mode === "direct" && !(pr >= 100)) { msg.textContent = "Écrivez le prix complet en FCFA, avec les zéros (ex. 4000)."; return; }
         if (variants.some((v) => !v.name && v.image)) { msg.textContent = "Donnez un nom à chaque couleur (ou retirez-la)."; return; }
         const cleanVariants = variants.filter((v) => v.name).map((v) => ({ name: v.name, hex: v.hex || "#111111", image: v.image || "" }));
         save.disabled = true;
@@ -402,8 +431,10 @@
     a.href = URL.createObjectURL(new Blob([content], { type }));
     a.download = name; a.click(); URL.revokeObjectURL(a.href);
   }
-  $("backup-export").addEventListener("click", () => {
-    const data = { products: D.products, requests: D.requests, settings: D.settings, exported_at: new Date().toISOString() };
+  $("backup-export").addEventListener("click", async () => {
+    let requests;
+    try { requests = await S.getRequests(true); } catch (e) { console.warn(e); toast("Sauvegarde impossible : " + e.message); return; }
+    const data = { products: D.products, requests, settings: D.settings, exported_at: new Date().toISOString() };
     download("diorea-sauvegarde.json", JSON.stringify(data, null, 2), "application/json");
   });
   $("backup-import").addEventListener("change", async (e) => {

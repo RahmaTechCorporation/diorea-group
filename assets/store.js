@@ -3,19 +3,36 @@
    Pour recevoir les demandes de tous les visiteurs, branchez un backend
    (voir README.md). */
 (function () {
+  /* Rayons de la boutique (champ « category » des produits) */
   const CATEGORIES = {
-    impression: "Impression",
-    personnalisation: "Personnalisation",
-    accessoires: "Accessoires",
-    branding: "Branding & événementiel",
+    textile: "Textile",
+    objets: "Objets et cadeaux",
+    papier: "Cartes et étiquettes",
+    event: "Sachets événement",
+    goodies: "Goodies entreprise",
+    bijoux: "Bijoux et montres",
   };
-
-  const CATEGORY_DESCRIPTIONS = {
-    impression: "Supports imprimés, étiquettes, papeterie et toiles : des formats à imaginer selon votre projet.",
-    personnalisation: "Bouteilles, tote bags, pochettes et objets : explorez les possibilités sur mesure.",
-    accessoires: "Montres, bijoux et détails de style, présentés dans un univers sobre et raffiné.",
-    branding: "Identité, packaging, cadeaux et événements : donnez une forme singulière à votre message.",
-  };
+  /* Texte sans accents ni majuscules, pour chercher et classer */
+  const plat = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  /* Les produits créés avant les rayons gardent leur ancienne catégorie : on déduit le rayon du nom */
+  function rayonOf(p) {
+    if (Object.prototype.hasOwnProperty.call(CATEGORIES, p.category)) return p.category;
+    const n = plat(p.name);
+    if (/polo|casquette|tote?.?bag|t-?shirt|veste|tablier/.test(n)) return "textile";
+    if (/bijou|montre|manchette|bracelet|collier|bague/.test(n)) return "bijoux";
+    if (/carte|etiquette|papeterie|flyer|affiche/.test(n)) return "papier";
+    if (/sachet|packaging|pochette/.test(n)) return "event";
+    return /goodie/.test(n) ? "goodies" : "objets";
+  }
+  /* Un produit peut aussi apparaître dans « Goodies entreprise » */
+  function rayonsOf(p) {
+    const r = rayonOf(p), g = r === "textile" || /gourde|thermo|tasse|mug|porte.?cle|stylo|carnet|carte.? de visite/.test(plat(p.name));
+    return g && r !== "goodies" ? [r, "goodies"] : [r];
+  }
+  /* Photos d'exemple (banque d'images) : le produit reste masqué du site jusqu'à sa vraie photo */
+  const isSample = (p) => !p.image || p.image.includes("images.pexels.com");
+  /* Prix utilisable : un achat direct sous 100 FCFA est presque sûrement une erreur de saisie */
+  const prixDe = (p) => (p.mode === "direct" && p.price >= 100 ? p.price : 0);
 
   const DEFAULT_PRODUCTS = [
     { id: "cartes", name: "Cartes & supports imprimés", category: "impression", mode: "quote", price: 0, tagline: "Votre identité, sur papier.", description: "Une proposition de supports imprimés à adapter à votre identité et à vos usages.", options: "Format, papier, finition et quantité à préciser lors de la demande.", image: "https://images.pexels.com/photos/8489947/pexels-photo-8489947.jpeg", alt: "Carte de visite vierge sur une pierre sombre", visible: true },
@@ -79,6 +96,7 @@
     async deleteProduct(id) { write(KEYS.products, read(KEYS.products, DEFAULT_PRODUCTS).filter((x) => x.id !== id)); },
     async replaceProducts(list) { write(KEYS.products, list); },
     async getRequests() { return read(KEYS.requests, []); },
+    async getRequest(id) { return read(KEYS.requests, []).find((r) => r.id === id); },
     async addRequest(record) {
       const full = { id: uid("REQ"), status: "nouveau", created_at: new Date().toISOString(), ...record };
       const list = read(KEYS.requests, []); list.unshift(full); write(KEYS.requests, list);
@@ -125,7 +143,12 @@
     async replaceProducts(list) {
       check(await sb.from("products").upsert(list.map((p, i) => pick({ position: i, ...p }, PRODUCT_COLS)))); emit("products");
     },
-    async getRequests() { return check(await sb.from("requests").select("*").order("created_at", { ascending: false })); },
+    // La liste ne charge pas « items » (il peut contenir les logos des clients) ; complet = sauvegarde
+    async getRequests(complet) {
+      const cols = complet ? "*" : "id,type,status,name,email,phone,product,quantity,description,customization,total,notes,created_at";
+      return check(await sb.from("requests").select(cols).order("created_at", { ascending: false }));
+    },
+    async getRequest(id) { return check(await sb.from("requests").select("*").eq("id", id))[0]; },
     async addRequest(record) {
       // Le visiteur ne peut pas relire la table : l'identifiant est créé ici
       const full = { id: uid("REQ"), ...record };
@@ -159,7 +182,9 @@
 
   window.DioreaStore = {
     CATEGORIES,
-    CATEGORY_DESCRIPTIONS,
+    plat, rayonOf, rayonsOf, isSample, prixDe,
+    // Base configurée mais injoignable : ne jamais faire croire qu’une commande est partie
+    offline: !!(cfg.supabaseUrl && cfg.supabaseKey && !remote),
     DEFAULT_PRODUCTS,
     money: (n) => new Intl.NumberFormat("fr-FR").format(n || 0) + " FCFA",
     uid,
