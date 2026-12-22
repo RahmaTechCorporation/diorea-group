@@ -119,3 +119,5 @@ textarea.champ{min-height:110px;resize:vertical}.err{color:#a01225;font-weight:6
 #wa{position:fixed;right:16px;bottom:16px;z-index:15;width:58px;height:58px;border-radius:50%;background:#1f8f4e;display:grid;place-items:center;box-shadow:0 8px 24px #1a090259}
 @media(max-width:760px){.gal{min-height:0}.gal img{aspect-ratio:1;height:auto}}
 @media(max-width:760px){#wa{transition:opacity .3s,visibility .3s}#wa.cache{opacity:0;visibility:hidden}}
+/* signature */
+.signature{max-width:1240px;margin:22px auto 0;font-size:15px;color:#e8cfb8}.signature b{font:600 18px "Playfair Display",Georgia,serif;color:var(--or);margin-left:4px}
