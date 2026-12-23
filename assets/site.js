@@ -10,14 +10,21 @@ const nomDe = (p) => p.name.trim().replace(/\s*\.$/, "");
 const prixTxt = (p) => (S.prixDe(p) ? fcfa(S.prixDe(p)) : p.mode === "direct" ? "Prix à confirmer" : "Sur devis");
 const couleurs = (p) => (Array.isArray(p.variants) ? p.variants.filter((v) => v && v.name) : []);
 const teinte = (h) => (/^#[0-9a-f]{3,8}$/i.test(h || "") ? h : "#888");
-const BES = { cadeau: "Un cadeau qui touche", equipe: "Équiper mon entreprise", fete: "Marquer un événement", style: "Me faire plaisir" };
+const trait = (d, t) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const UNIVERS = {
+  impression: ["01 / L’ATELIER", "Impression", "Des supports imprimés pour donner vie à vos idées.", '<path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"/><path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z"/><path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1"/>'],
+  personnalisation: ["02 / SUR MESURE", "Personnalisation", "Des créations uniques, pensées selon vos envies.", '<path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z"/><path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18"/><path d="m2.3 2.3 7.286 7.286"/><circle cx="11" cy="11" r="2"/>'],
+  accessoires: ["03 / LA SÉLECTION", "Accessoires", "Des pièces et des objets qui affirment votre style.", '<path d="M12 10v2.2l1.6 1"/><path d="m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05"/><path d="m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05"/><circle cx="12" cy="12" r="6"/>'],
+  branding: ["04 / VOTRE IMAGE", "Branding & événementiel", "Des solutions personnalisées pour votre marque et vos événements.", '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/>'],
+};
 
-/* À quels besoins répond un produit, d'après son rayon et son nom */
-function usages(p) {
-  const n = plat(p.name), r = S.rayonOf(p), u = new Set({ textile: ["equipe", "fete"], bijoux: ["cadeau", "style"], papier: ["equipe"], event: ["fete"], goodies: ["equipe"], objets: ["cadeau"] }[r]);
-  if (/casquette|tote?.?bag|coque|portefeuille|gourde/.test(n)) u.add("style");
-  if (/gourde|thermo|tasse|mug/.test(n)) u.add("equipe");
-  if (/tasse|mug|porte.?cle|etiquette|invitation/.test(n)) u.add("fete");
+/* Dans quels univers ranger un produit, d'après son rayon et son nom */
+function univers(p) {
+  const n = plat(p.name), r = S.rayonsOf(p), u = new Set();
+  if (r.includes("textile") || r.includes("papier") || /tasse|mug|gourde|coque|toile|affiche/.test(n)) u.add("impression");
+  if (r.includes("textile") || r.includes("objets")) u.add("personnalisation");
+  if (r.includes("bijoux") || /casquette|tote?.?bag|coque|portefeuille|porte.?cle|pochette/.test(n)) u.add("accessoires");
+  if (r.includes("goodies") || r.includes("event") || r.includes("papier")) u.add("branding");
   return u;
 }
 
@@ -89,10 +96,8 @@ $("ajout").addEventListener("click", () => {
 
 /* ---------- Boutique ---------- */
 function boutique() {
-  $("besoins").innerHTML = Object.entries(BES).map(([k, n]) => {
-    const x = produits.filter((p) => usages(p).has(k)).length;
-    return `<button type="button" data-k="${k}" aria-pressed="${k === besoin}"><strong>${n}</strong><span>${x ? x + (x > 1 ? " idées" : " idée") : ""}</span></button>`;
-  }).join("");
+  $("besoins").innerHTML = Object.entries(UNIVERS).map(([k, [num, nom, txt, ic]]) =>
+    `<button type="button" data-k="${k}" aria-pressed="${k === besoin}"><span class="u-ic">${trait(ic, 24)}</span><span class="u-tx"><small>${num}</small><strong>${esc(nom)}</strong><span>${txt}</span></span><span class="u-fl">${trait('<path d="M7 7h10v10"/><path d="M7 17 17 7"/>', 20)}</span></button>`).join("");
   // Un rayon apparaît dès qu'il contient un produit
   const r = Object.entries(S.CATEGORIES).filter(([k]) => produits.some((p) => S.rayonsOf(p).includes(k)));
   $("rayons").innerHTML = r.length ? [["", "Tout"], ...r].map(([k, n]) => `<button type="button" data-k="${k}" aria-pressed="${k === rayon}">${esc(n)}</button>`).join("") : "";
@@ -101,7 +106,7 @@ function boutique() {
 const cle = (s) => plat(s).replace(/s\b/g, "");
 function lister() {
   if (!charge) return;
-  const l = produits.filter((p) => (!besoin || usages(p).has(besoin)) && (!rayon || S.rayonsOf(p).includes(rayon)) &&
+  const l = produits.filter((p) => (!besoin || univers(p).has(besoin)) && (!rayon || S.rayonsOf(p).includes(rayon)) &&
     cle([p.name, p.tagline, p.description, ...S.rayonsOf(p).map((k) => S.CATEGORIES[k])].join(" ")).includes(cle(mot.trim())));
   $("rien").hidden = !!l.length;
   $("rien").textContent = produits.length ? "Aucun produit trouvé. Essayez un autre mot ou un autre rayon." : "Le catalogue ne s’affiche pas pour le moment. Écrivez-nous sur WhatsApp.";
@@ -111,7 +116,8 @@ function lister() {
 $("besoins").addEventListener("click", (e) => {
   const b = e.target.closest("[data-k]"); if (!b) return;
   const k = b.dataset.k; besoin = besoin === k ? "" : k; boutique();
-  $("besoins").querySelector(`[data-k=${k}]`).focus();
+  $("besoins").querySelector(`[data-k=${k}]`).focus({ preventScroll: true });
+  if (besoin) document.querySelector(".outils").scrollIntoView({ behavior: calme ? "auto" : "smooth" });
   if (!calme) [...$("grille").children].forEach((c, i) => { c.style.setProperty("--i", i % 5); c.classList.add("monte"); });
 });
 $("rayons").addEventListener("click", (e) => {
